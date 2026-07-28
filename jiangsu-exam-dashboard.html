@@ -1,0 +1,2379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>江苏考公日常规划工作台</title>
+<style>
+:root {
+  --bg: #F8F7FC;
+  --card: #ffffff;
+  --primary: #7E6DE3;
+  --primary-light: #EFEDF9;
+  --primary-hover: #6A5AD3;
+  --success: #34D399;
+  --warning: #FBBF24;
+  --danger: #F87171;
+  --text: #1E1B2E;
+  --text-secondary: #8B87A1;
+  --border: #E8E6F0;
+  --shadow: 0 1px 2px rgba(126,109,227,0.06);
+  --shadow-md: 0 4px 12px rgba(126,109,227,0.08);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --gold: #F59E0B;
+  --gold-light: #FEF3C7;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background-color: var(--bg);
+  background-image: radial-gradient(circle, rgba(126,109,227,0.06) 1px, transparent 1px);
+  background-size: 20px 20px;
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, #6A5AD3 0%, #7E6DE3 40%, #9B8FEE 100%);
+  color: white;
+  padding: 24px 32px;
+  box-shadow: 0 4px 20px rgba(126,109,227,0.2);
+}
+.header-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.header h1 { font-size: 1.6rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.header h1 .icon { font-size: 1.8rem; }
+.header-stats { display: flex; gap: 14px; flex-wrap: wrap; }
+.header-stat {
+  text-align: center; padding: 8px 18px;
+  background: rgba(255,255,255,0.13);
+  border-radius: 12px;
+  backdrop-filter: blur(8px);
+}
+.header-stat .val { font-size: 1.5rem; font-weight: 700; }
+.header-stat .lbl { font-size: 0.75rem; opacity: 0.85; }
+.header-stat.tibet { background: rgba(245,158,11,0.3); border: 1px solid rgba(245,158,11,0.45); }
+
+/* Main Layout */
+.main {
+  max-width: 1400px; margin: 0 auto; padding: 24px 32px;
+  display: grid; grid-template-columns: 1fr 380px; gap: 24px;
+}
+@media (max-width: 1100px) { .main { grid-template-columns: 1fr; } }
+
+/* Tabs */
+.tabs {
+  display: flex; gap: 4px; background: var(--card);
+  border-radius: var(--radius); padding: 4px;
+  box-shadow: var(--shadow); margin-bottom: 24px; flex-wrap: wrap;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.tab {
+  flex: 1; min-width: fit-content; padding: 10px 14px;
+  text-align: center; border-radius: 16px; cursor: pointer;
+  font-size: 0.85rem; font-weight: 600; color: var(--text-secondary);
+  border: none; background: transparent; transition: all 0.2s; white-space: nowrap;
+}
+.tab.active { background: var(--primary); color: white; box-shadow: 0 2px 8px rgba(126,109,227,0.3); }
+.tab:hover:not(.active) { background: var(--primary-light); color: var(--primary); }
+
+/* Tab Content */
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Cards */
+.card {
+  background: var(--card); border-radius: var(--radius);
+  padding: 24px; box-shadow: var(--shadow);
+  border: 1px solid var(--border); margin-bottom: 20px;
+}
+.card-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+/* Quick Log Form */
+.quick-log-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.quick-log-form .full { grid-column: 1 / -1; }
+
+.form-group label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: var(--text-secondary); }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); font-size: 0.9rem; font-family: inherit;
+  transition: all 0.2s; background: #FAFAFD;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  outline: none; border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(126,109,227,0.12);
+}
+.form-group textarea { resize: vertical; min-height: 60px; }
+
+.btn {
+  padding: 10px 20px; border-radius: 12px; border: none;
+  font-size: 0.9rem; font-weight: 600; cursor: pointer;
+  transition: all 0.2s; font-family: inherit;
+}
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(126,109,227,0.3); }
+.btn-success { background: var(--success); color: white; }
+.btn-success:hover { background: #10b981; }
+.btn-danger { background: var(--danger); color: white; }
+.btn-danger:hover { background: #ef4444; }
+.btn-gold { background: var(--gold); color: white; }
+.btn-gold:hover { background: #d97706; }
+.btn-outline {
+  background: transparent; border: 1.5px solid var(--border);
+  color: var(--text-secondary);
+}
+.btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+.btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+
+/* Log List */
+.log-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 0; border-bottom: 1px solid var(--border); transition: background 0.15s;
+}
+.log-item:last-child { border-bottom: none; }
+.log-item:hover { background: var(--primary-light); margin: 0 -8px; padding: 14px 8px; border-radius: 10px; }
+.log-icon {
+  width: 42px; height: 42px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem; flex-shrink: 0;
+}
+.log-icon.shenti { background: #FEF2F2; }
+.log-icon.xingce { background: var(--primary-light); }
+.log-icon.shenlun { background: #ECFDF5; }
+.log-icon.moka { background: #FEFCE8; }
+.log-icon.qita { background: #F5F3FF; }
+.log-icon.income { background: #ECFDF5; }
+.log-icon.expense { background: #FEF2F2; }
+
+.log-info { flex: 1; }
+.log-info .log-date { font-size: 0.78rem; color: var(--text-secondary); }
+.log-info .log-desc { font-weight: 600; font-size: 0.92rem; }
+.log-info .log-detail { font-size: 0.82rem; color: var(--text-secondary); margin-top: 2px; }
+
+.log-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.log-meta { display: flex; gap: 10px; margin-top: 6px; font-size: 0.78rem; flex-wrap: wrap; }
+.log-meta span { padding: 2px 8px; border-radius: 6px; background: var(--primary-light); color: var(--text-secondary); }
+
+/* Progress Bars */
+.progress-section { margin-bottom: 20px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+.progress-bar-bg { height: 10px; background: var(--primary-light); border-radius: 5px; overflow: hidden; }
+.progress-bar-fill { height: 100%; border-radius: 5px; transition: width 0.5s ease; }
+.progress-bar-fill.high { background: var(--success); }
+.progress-bar-fill.mid { background: var(--warning); }
+.progress-bar-fill.low { background: var(--danger); }
+.progress-bar-fill.gold { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+
+/* Advice Card */
+.advice-item {
+  padding: 14px 16px; background: #FAFAFD;
+  border-radius: var(--radius-sm); margin-bottom: 10px;
+  border-left: 4px solid var(--primary); font-size: 0.88rem; line-height: 1.7;
+}
+.advice-item.warn { border-left-color: var(--warning); background: #FFFBF0; }
+.advice-item.good { border-left-color: var(--success); background: #ECFDF5; }
+.advice-item.danger { border-left-color: var(--danger); background: #FEF2F2; }
+
+/* Empty State */
+.empty-state { text-align: center; padding: 48px 24px; color: var(--text-secondary); }
+.empty-state .emoji { font-size: 3rem; margin-bottom: 12px; }
+.empty-state p { font-size: 0.9rem; }
+
+/* Target Form */
+.target-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Modal */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.4); display: flex; align-items: center;
+  justify-content: center; z-index: 100; backdrop-filter: blur(4px);
+}
+.modal {
+  background: var(--card); border-radius: var(--radius);
+  padding: 28px; width: 90%; max-width: 500px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+
+/* Week Grid */
+.week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 12px; }
+.week-day {
+  text-align: center; padding: 8px 4px; border-radius: 10px;
+  font-size: 0.78rem; background: #FAFAFD;
+}
+.week-day .day-name { font-weight: 600; color: var(--text-secondary); font-size: 0.7rem; }
+.week-day .hours { font-weight: 700; color: var(--primary); }
+.week-day.today { background: var(--primary-light); border: 2px solid var(--primary); }
+.week-day.zero { opacity: 0.5; }
+
+/* Phase Indicator */
+.phase-indicator { display: flex; gap: 8px; margin-top: 12px; }
+.phase-dot {
+  flex: 1; text-align: center; padding: 8px 4px; border-radius: 10px;
+  font-size: 0.72rem; background: #F5F3FF; color: var(--text-secondary);
+}
+.phase-dot.active { background: var(--primary); color: white; font-weight: 700; }
+.phase-dot.done { background: #ECFDF5; color: #065F46; }
+
+/* Fund Card */
+.fund-overview {
+  text-align: center; padding: 16px;
+  background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+  border-radius: var(--radius); margin-bottom: 16px;
+}
+.fund-total { font-size: 2.2rem; font-weight: 800; color: #92400E; }
+.fund-total .unit { font-size: 1rem; font-weight: 600; }
+.fund-target { font-size: 0.82rem; color: #A16207; margin-top: 4px; }
+.fund-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; font-size: 0.78rem; }
+.fund-sub div { background: rgba(255,255,255,0.6); padding: 6px 10px; border-radius: 8px; }
+.fund-sub .val { font-weight: 700; font-size: 1rem; }
+
+/* Reward Rules */
+.reward-rule {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  background: #FEFCE8; border-radius: var(--radius-sm); margin-bottom: 8px; font-size: 0.82rem;
+}
+.reward-rule .icon { font-size: 1.3rem; flex-shrink: 0; }
+.reward-rule .amount { font-weight: 700; color: #92400E; white-space: nowrap; }
+
+/* Milestone */
+.milestone {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border-radius: var(--radius-sm); margin-bottom: 6px; font-size: 0.82rem; background: #FAFAFD;
+}
+.milestone.reached { background: #FEF3C7; border: 1px solid #FCD34D; }
+.milestone .milestone-icon { font-size: 1.3rem; }
+.milestone .milestone-amount { font-weight: 700; color: var(--text); }
+
+/* Ledger Summary */
+.ledger-summary { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.ledger-box { text-align: center; padding: 14px 8px; border-radius: var(--radius-sm); }
+.ledger-box.income { background: #ECFDF5; }
+.ledger-box.expense { background: #FEF2F2; }
+.ledger-box.balance { background: var(--primary-light); }
+.ledger-box .box-val { font-size: 1.3rem; font-weight: 700; }
+.ledger-box .box-lbl { font-size: 0.72rem; color: var(--text-secondary); margin-top: 2px; }
+.ledger-box.income .box-val { color: #059669; }
+.ledger-box.expense .box-val { color: #DC2626; }
+.ledger-box.balance .box-val { color: var(--primary); }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
+  background: #1E1B2E; color: white; padding: 12px 24px;
+  border-radius: 12px; font-size: 0.9rem; font-weight: 600;
+  z-index: 200; animation: toastIn 0.3s ease;
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .header-inner { flex-direction: column; align-items: flex-start; }
+  .quick-log-form, .ledger-form { grid-template-columns: 1fr; }
+  .week-grid { grid-template-columns: repeat(7, 1fr); font-size: 0.7rem; }
+  .target-form { grid-template-columns: 1fr; }
+  .header-stats { gap: 8px; }
+  .header-stat { padding: 6px 12px; }
+  .ledger-summary { grid-template-columns: 1fr 1fr 1fr; font-size: 0.78rem; }
+  .main { padding: 16px; }
+}
+
+/* Score badge */
+.score-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: 700;
+}
+.score-badge.up { background: #D1FAE5; color: #065F46; }
+.score-badge.down { background: #FEF2F2; color: #991B1B; }
+.score-badge.same { background: #F5F3FF; color: #8B87A1; }
+
+/* Book Cards */
+.book-card {
+  display: flex; gap: 14px; padding: 16px; background: #FAFAFD;
+  border-radius: var(--radius-sm); margin-bottom: 12px;
+  border: 1px solid var(--border); transition: all 0.2s;
+}
+.book-card:hover { box-shadow: var(--shadow-md); border-color: var(--primary); }
+.book-cover {
+  width: 56px; height: 76px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem; flex-shrink: 0; color: white; font-weight: 700;
+}
+.book-cover.beikao { background: linear-gradient(135deg, #7E6DE3, #6A5AD3); }
+.book-cover.wenxue { background: linear-gradient(135deg, #8B5CF6, #7C3AED); }
+.book-cover.sheke { background: linear-gradient(135deg, #F59E0B, #D97706); }
+.book-cover.jineng { background: linear-gradient(135deg, #34D399, #10B981); }
+.book-cover.qita2 { background: linear-gradient(135deg, #9CA3AF, #6B7280); }
+.book-info { flex: 1; min-width: 0; }
+.book-info .book-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 2px; }
+.book-info .book-author { font-size: 0.78rem; color: var(--text-secondary); }
+.book-progress-wrap { margin-top: 10px; }
+.book-progress-label { display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 4px; }
+.book-progress-label .pct { font-weight: 700; color: var(--primary); }
+.book-progress-bar { height: 8px; background: var(--primary-light); border-radius: 4px; overflow: hidden; }
+.book-progress-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+.book-progress-fill.active { background: var(--primary); }
+.book-progress-fill.done { background: var(--success); }
+.book-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.book-status { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 600; }
+.book-status.reading { background: var(--primary-light); color: var(--primary); }
+.book-status.done { background: #ECFDF5; color: #059669; }
+.reading-input-row { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+.reading-input-row input {
+  width: 70px; padding: 6px 10px; border: 1.5px solid var(--border);
+  border-radius: 8px; font-size: 0.82rem;
+}
+.reading-input-row input:focus { outline: none; border-color: var(--primary); }
+.book-category-tag {
+  display: inline-block; padding: 1px 6px; border-radius: 4px;
+  font-size: 0.68rem; font-weight: 600; margin-left: 6px;
+}
+.book-category-tag.beikao { background: var(--primary-light); color: var(--primary); }
+.book-category-tag.wenxue { background: #F5F3FF; color: #7C3AED; }
+.book-category-tag.sheke { background: #FEFCE8; color: #D97706; }
+.book-category-tag.jineng { background: #ECFDF5; color: #059669; }
+.book-category-tag.qita2 { background: #F5F3FF; color: #8B87A1; }
+
+/* Weight Chart */
+.weight-chart-container { position: relative; width: 100%; min-height: 180px; margin: 8px 0; }
+
+/* Time Block */
+.time-block {
+  padding: 10px 14px; background: #FAFAFD;
+  border-radius: var(--radius-sm); margin-bottom: 8px;
+  display: flex; align-items: center; gap: 10px; font-size: 0.85rem;
+}
+.time-block .time-range { font-weight: 700; color: var(--primary); min-width: 90px; }
+.time-block .time-activity { flex: 1; }
+.time-block .time-tag { padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 600; }
+.time-tag.study { background: var(--primary-light); color: var(--primary); }
+.time-tag.rest { background: #ECFDF5; color: #059669; }
+.time-tag.eat { background: #FEFCE8; color: #D97706; }
+.time-tag.exercise { background: #FEF2F2; color: #DC2626; }
+.time-tag.other { background: #F5F3FF; color: #8B87A1; }
+
+.inline-form-row { display: flex; gap: 10px; align-items: flex-end; }
+
+/* ==================== TIMER STYLES ==================== */
+.timer-container { text-align: center; padding: 16px 0; }
+.timer-display {
+  font-size: 5rem; font-weight: 200; letter-spacing: 4px;
+  color: var(--text); font-variant-numeric: tabular-nums;
+  font-family: -apple-system, 'SF Mono', 'Menlo', monospace;
+  margin: 20px 0;
+}
+.timer-display.running { color: var(--primary); }
+.timer-mode-select {
+  display: flex; gap: 6px; justify-content: center; margin-bottom: 20px;
+}
+.timer-mode-btn {
+  padding: 8px 18px; border-radius: 20px; border: 1.5px solid var(--border);
+  background: white; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+  color: var(--text-secondary); transition: all 0.2s;
+}
+.timer-mode-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+.timer-mode-btn:hover:not(.active) { border-color: var(--primary); color: var(--primary); }
+
+.timer-presets { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
+.timer-preset {
+  padding: 8px 16px; border-radius: 20px; border: 1.5px solid var(--border);
+  background: white; font-size: 0.82rem; cursor: pointer;
+  color: var(--text-secondary); transition: all 0.2s;
+}
+.timer-preset:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+.timer-actions { display: flex; gap: 12px; justify-content: center; margin-top: 8px; }
+.timer-btn {
+  width: 64px; height: 64px; border-radius: 50%; border: none;
+  font-size: 1.5rem; cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.timer-btn.start { background: var(--primary); color: white; }
+.timer-btn.start:hover { background: var(--primary-hover); transform: scale(1.05); }
+.timer-btn.pause { background: var(--warning); color: white; }
+.timer-btn.reset { background: var(--primary-light); color: var(--primary); }
+.timer-btn.reset:hover { background: #E0DCF5; }
+
+.timer-sessions { margin-top: 24px; }
+.timer-session-dot {
+  display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+  margin: 0 3px; background: var(--primary-light);
+}
+.timer-session-dot.done { background: var(--primary); }
+.timer-subject-select { margin-top: 12px; }
+.timer-subject-select select {
+  padding: 8px 14px; border-radius: var(--radius-sm); border: 1.5px solid var(--border);
+  font-size: 0.85rem; background: #FAFAFD; color: var(--text);
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <h1><span class="icon">📚</span>江苏考公日常规划工作台</h1>
+    <div class="header-stats">
+      <div class="header-stat">
+        <div class="val" id="stat-total-days">0</div>
+        <div class="lbl">累计学习天数</div>
+      </div>
+      <div class="header-stat">
+        <div class="val" id="stat-total-hours">0</div>
+        <div class="lbl">累计学习时长(h)</div>
+      </div>
+      <div class="header-stat">
+        <div class="val" id="stat-streak">0</div>
+        <div class="lbl">连续打卡 🔥</div>
+      </div>
+      <div class="header-stat">
+        <div class="val" id="stat-days-left">—</div>
+        <div class="lbl">距考试天数</div>
+      </div>
+      <div class="header-stat tibet">
+        <div class="val" id="stat-fund">¥0</div>
+        <div class="lbl">🏔️ 西藏基金</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('dashboard')">📊 学习仪表盘</button>
+      <button class="tab" onclick="switchTab('log')">📝 每日打卡</button>
+      <button class="tab" onclick="switchTab('history')">📋 历史记录</button>
+      <button class="tab" onclick="switchTab('fund')">🏔️ 西藏基金</button>
+      <button class="tab" onclick="switchTab('ledger')">💰 日常账本</button>
+      <button class="tab" onclick="switchTab('reading')">📖 阅读书单</button>
+      <button class="tab" onclick="switchTab('health')">⏱️ 时间&体重</button>
+      <button class="tab" onclick="switchTab('timer')">⏲️ 计时器</button>
+    </div>
+
+    <!-- ==================== DASHBOARD TAB ==================== -->
+    <div id="tab-dashboard" class="tab-content active">
+      <div class="card">
+        <div class="card-title">🗓️ 备考阶段</div>
+        <div class="phase-indicator" id="phase-indicator">
+          <div class="phase-dot">基础夯实<br>6-7月</div>
+          <div class="phase-dot">专项刷题<br>8-9月</div>
+          <div class="phase-dot">真题冲刺<br>10-11月</div>
+          <div class="phase-dot">考前稳分<br>12月</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📅 本周学习概览</div>
+        <div class="week-grid" id="week-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📈 科目时间分布（近30天）</div>
+        <div class="chart-container" id="subject-chart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🎯 各模块进度</div>
+        <div id="module-progress"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📉 每日学习时长趋势（近14天）</div>
+        <div class="chart-container" id="trend-chart"></div>
+      </div>
+    </div>
+
+    <!-- ==================== LOG TAB ==================== -->
+    <div id="tab-log" class="tab-content">
+      <div class="card">
+        <div class="card-title">✍️ 记录今日学习</div>
+        <div class="quick-log-form" id="log-form">
+          <div class="form-group">
+            <label>日期</label>
+            <input type="date" id="log-date">
+          </div>
+          <div class="form-group">
+            <label>学习时长（小时）</label>
+            <input type="number" id="log-hours" min="0.5" max="16" step="0.5" placeholder="如 6.5">
+          </div>
+          <div class="form-group">
+            <label>科目</label>
+            <select id="log-subject">
+              <option value="xingce-li">行测-理（数资）</option>
+              <option value="xingce-wen">行测-文（言语常识判断）</option>
+              <option value="shenlun">申论</option>
+              <option value="moka">模考/套卷</option>
+              <option value="qita">其他（时政/常识积累等）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>专注度自评（1-5）</label>
+            <select id="log-focus">
+              <option value="5">⭐⭐⭐⭐⭐ 极度专注</option>
+              <option value="4">⭐⭐⭐⭐ 比较专注</option>
+              <option value="3" selected>⭐⭐⭐ 一般</option>
+              <option value="2">⭐⭐ 不太专注</option>
+              <option value="1">⭐ 很难集中</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>今日模考/套卷成绩（可选）</label>
+            <input type="number" id="log-score" min="0" max="200" step="0.5" placeholder="如 68.5（行测）或 72（申论）">
+          </div>
+          <div class="form-group">
+            <label>成绩类型（如有成绩）</label>
+            <select id="log-score-type">
+              <option value="">无成绩</option>
+              <option value="xingce">行测</option>
+              <option value="shenlun">申论</option>
+              <option value="total">总分（行测+申论）</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>学习内容备注</label>
+            <textarea id="log-note" placeholder="今天学了什么？刷了哪些题？有什么收获或困惑？"></textarea>
+          </div>
+          <div class="form-group full">
+            <button class="btn btn-primary" onclick="addLog()" style="width:100%;padding:12px;">✅ 打卡记录（自动攒旅行基金）</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== HISTORY TAB ==================== -->
+    <div id="tab-history" class="tab-content">
+      <div class="card">
+        <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span>📋 学习历史</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="history-filter" onchange="renderHistory()" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border);font-size:0.82rem;">
+              <option value="all">全部记录</option>
+              <option value="xingce-li">行测-理</option>
+              <option value="xingce-wen">行测-文</option>
+              <option value="shenlun">申论</option>
+              <option value="moka">模考/套卷</option>
+              <option value="qita">其他</option>
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="exportAllData()">📥 导出全部</button>
+            <button class="btn btn-outline btn-sm" onclick="importAllDataPrompt()">📤 导入数据</button>
+          </div>
+        </div>
+        <div id="history-list"></div>
+      </div>
+    </div>
+
+    <!-- ==================== FUND TAB (西藏旅行基金) ==================== -->
+    <div id="tab-fund" class="tab-content">
+      <!-- Fund Overview -->
+      <div class="card">
+        <div class="card-title">🏔️ 西藏旅行基金</div>
+        <div class="fund-overview">
+          <div class="fund-total" id="fund-display">¥0</div>
+          <div class="fund-target" id="fund-target-text">目标: ¥8,000</div>
+          <div style="margin-top:10px;">
+            <div class="progress-label"><span>攒钱进度</span><span id="fund-pct">0%</span></div>
+            <div class="progress-bar-bg"><div class="progress-bar-fill gold" id="fund-bar" style="width:0%"></div></div>
+          </div>
+          <div class="fund-sub">
+            <div>🏅 学习奖励 <div class="val" style="color:#92400e;" id="fund-earned">¥0</div></div>
+            <div>💰 主动存入 <div class="val" style="color:#2563eb;" id="fund-deposit">¥0</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reward Rules -->
+      <div class="card">
+        <div class="card-title">🎁 奖励规则</div>
+        <div class="reward-rule"><span class="icon">⏰</span><span>每学习 <b>1小时</b></span><span class="amount">+¥10</span></div>
+        <div class="reward-rule"><span class="icon">🔥</span><span>连续打卡 <b>7天</b></span><span class="amount">+¥30 额外奖励</span></div>
+        <div class="reward-rule"><span class="icon">🔥🔥</span><span>连续打卡 <b>14天</b></span><span class="amount">+¥50 额外奖励</span></div>
+        <div class="reward-rule"><span class="icon">🔥🔥🔥</span><span>连续打卡 <b>30天</b></span><span class="amount">+¥100 额外奖励</span></div>
+        <div class="reward-rule"><span class="icon">📝</span><span>完成一次<b>全真模考</b></span><span class="amount">+¥20</span></div>
+        <div class="reward-rule"><span class="icon">⭐</span><span>专注度达到 <b>5星</b></span><span class="amount">+¥5</span></div>
+        <div class="reward-rule"><span class="icon">📈</span><span>模考成绩 <b>提升5分以上</b></span><span class="amount">+¥50</span></div>
+      </div>
+
+      <!-- Manual Deposit -->
+      <div class="card">
+        <div class="card-title">💳 手动存入（省下的零花钱等）</div>
+        <div style="display:flex;gap:10px;">
+          <input type="number" id="deposit-amount" min="1" step="1" placeholder="金额（元）" style="flex:1;padding:10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:0.9rem;">
+          <input type="text" id="deposit-note" placeholder="备注（可选）" style="flex:1;padding:10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:0.9rem;">
+          <button class="btn btn-gold" onclick="manualDeposit()">存入基金</button>
+        </div>
+      </div>
+
+      <!-- Milestones -->
+      <div class="card">
+        <div class="card-title">🎯 旅行里程碑</div>
+        <div id="milestones"></div>
+      </div>
+
+      <!-- Fund History -->
+      <div class="card">
+        <div class="card-title">📜 基金流水</div>
+        <div id="fund-history"></div>
+      </div>
+    </div>
+
+    <!-- ==================== LEDGER TAB (日常账本) ==================== -->
+    <div id="tab-ledger" class="tab-content">
+      <!-- Monthly Summary -->
+      <div class="card">
+        <div class="card-title">📊 本月收支概览</div>
+        <div class="ledger-summary" id="ledger-summary">
+          <div class="ledger-box income"><div class="box-val">¥0</div><div class="box-lbl">本月收入</div></div>
+          <div class="ledger-box expense"><div class="box-val">¥0</div><div class="box-lbl">���月支出</div></div>
+          <div class="ledger-box balance"><div class="box-val">¥0</div><div class="box-lbl">本月结余</div></div>
+        </div>
+      </div>
+
+      <!-- Add Ledger Entry -->
+      <div class="card">
+        <div class="card-title">✏️ 记一笔</div>
+        <div class="quick-log-form" id="ledger-entry-form">
+          <div class="form-group">
+            <label>日期</label>
+            <input type="date" id="ledger-date">
+          </div>
+          <div class="form-group">
+            <label>类型</label>
+            <select id="ledger-type" onchange="onLedgerTypeChange()">
+              <option value="expense">💸 支出</option>
+              <option value="income">💰 收入</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>金额（元）</label>
+            <input type="number" id="ledger-amount" min="0.01" step="0.01" placeholder="如 35.5">
+          </div>
+          <div class="form-group">
+            <label>分类</label>
+            <select id="ledger-category">
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>备注（可选）</label>
+            <input type="text" id="ledger-note" placeholder="买了什么/收入来源">
+          </div>
+          <div class="form-group full">
+            <button class="btn btn-primary" onclick="addLedgerEntry()" style="width:100%;padding:12px;">📌 记录</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expense Category Breakdown -->
+      <div class="card">
+        <div class="card-title">🍕 本月支出分类</div>
+        <div id="expense-breakdown"></div>
+      </div>
+
+      <!-- Ledger History -->
+      <div class="card">
+        <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span>📋 账本记录</span>
+          <select id="ledger-filter-month" onchange="renderLedgerHistory()" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border);font-size:0.82rem;">
+            <option value="all">全部</option>
+          </select>
+        </div>
+        <div id="ledger-history-list"></div>
+      </div>
+    </div>
+
+    <!-- ==================== READING TAB (阅读书单) ==================== -->
+    <div id="tab-reading" class="tab-content">
+      <!-- Reading Stats -->
+      <div class="card">
+        <div class="card-title">📊 阅读统计</div>
+        <div class="ledger-summary" id="reading-stats">
+          <div class="ledger-box income"><div class="box-val">0</div><div class="box-lbl">在读</div></div>
+          <div class="ledger-box balance"><div class="box-val">0</div><div class="box-lbl">已读完</div></div>
+          <div class="ledger-box expense"><div class="box-val">0页</div><div class="box-lbl">累计阅读</div></div>
+        </div>
+      </div>
+
+      <!-- Add Book -->
+      <div class="card">
+        <div class="card-title">➕ 添加新书</div>
+        <div class="quick-log-form">
+          <div class="form-group">
+            <label>书名</label>
+            <input type="text" id="book-title" placeholder="如《申论范文100篇》">
+          </div>
+          <div class="form-group">
+            <label>作者</label>
+            <input type="text" id="book-author" placeholder="作者（可选）">
+          </div>
+          <div class="form-group">
+            <label>总页数</label>
+            <input type="number" id="book-pages" min="1" placeholder="如 320">
+          </div>
+          <div class="form-group">
+            <label>分类</label>
+            <select id="book-category">
+              <option value="备考">📚 备考用书</option>
+              <option value="文学">📖 文学小说</option>
+              <option value="社科">🧠 社科人文</option>
+              <option value="技能">🔧 技能提升</option>
+              <option value="其他">📌 其他</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <button class="btn btn-primary" onclick="addBook()" style="width:100%;padding:12px;">📚 加入书单</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Book List -->
+      <div class="card">
+        <div class="card-title">📚 我的书单</div>
+        <div id="book-list"></div>
+      </div>
+    </div>
+
+    <!-- ==================== HEALTH TAB (时间&体重) ==================== -->
+    <div id="tab-health" class="tab-content">
+      <!-- Weight Section -->
+      <div class="card">
+        <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span>⚖️ 每日体重记录</span>
+          <div class="inline-form-row">
+            <input type="number" id="weight-value" min="30" max="200" step="0.1" placeholder="体重(kg)" style="width:100px;padding:8px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:0.85rem;">
+            <input type="date" id="weight-date" style="padding:8px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:0.85rem;">
+            <button class="btn btn-sm btn-primary" onclick="recordWeight()">记录</button>
+          </div>
+        </div>
+        <div class="weight-chart-container" id="weight-chart"></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-secondary);margin-top:4px;">
+          <span id="weight-min"></span><span id="weight-avg"></span><span id="weight-max"></span>
+        </div>
+      </div>
+
+      <!-- Daily Time Log -->
+      <div class="card">
+        <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span>⏰ 今日时间记录</span>
+          <span style="font-size:0.78rem;color:var(--text-secondary);">💡 学习时间从打卡自动同步</span>
+        </div>
+        <div id="time-blocks"></div>
+        <div class="quick-log-form" style="margin-top:16px;">
+          <div class="form-group">
+            <label>时间段</label>
+            <select id="time-slot">
+              <option value="06:00-07:00">06:00-07:00</option><option value="07:00-08:00">07:00-08:00</option>
+              <option value="08:00-09:00" selected>08:00-09:00</option><option value="09:00-10:00">09:00-10:00</option>
+              <option value="10:00-11:00">10:00-11:00</option><option value="11:00-12:00">11:00-12:00</option>
+              <option value="12:00-13:00">12:00-13:00</option><option value="13:00-14:00">13:00-14:00</option>
+              <option value="14:00-15:00">14:00-15:00</option><option value="15:00-16:00">15:00-16:00</option>
+              <option value="16:00-17:00">16:00-17:00</option><option value="17:00-18:00">17:00-18:00</option>
+              <option value="18:00-19:00">18:00-19:00</option><option value="19:00-20:00">19:00-20:00</option>
+              <option value="20:00-21:00">20:00-21:00</option><option value="21:00-22:00">21:00-22:00</option>
+              <option value="22:00-23:00">22:00-23:00</option><option value="23:00-24:00">23:00-24:00</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>活动类型</label>
+            <select id="time-activity">
+              <option value="study">📚 学习</option>
+              <option value="rest">😴 休息/睡眠</option>
+              <option value="eat">🍽️ 吃饭</option>
+              <option value="exercise">🏃 运动</option>
+              <option value="other">📌 其他</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>备注（可选）</label>
+            <input type="text" id="time-note" placeholder="具体做了什么">
+          </div>
+          <div class="form-group full">
+            <button class="btn btn-primary" onclick="addTimeBlock()" style="width:100%;padding:12px;">⏰ 记录时间段</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Time Distribution Chart -->
+      <div class="card">
+        <div class="card-title">📊 近7天时间分布</div>
+        <div id="time-dist-chart"></div>
+      </div>
+    </div>
+
+    <!-- ==================== TIMER TAB (计时器) ==================== -->
+    <div id="tab-timer" class="tab-content">
+      <div class="card">
+        <div class="card-title">⏲️ 专注计时器</div>
+        <div class="timer-container">
+          <div class="timer-mode-select">
+            <button class="timer-mode-btn active" onclick="setTimerMode('pomodoro', this)">🍅 番茄钟</button>
+            <button class="timer-mode-btn" onclick="setTimerMode('countup', this)">⬆️ 正计时</button>
+            <button class="timer-mode-btn" onclick="setTimerMode('countdown', this)">⬇️ 倒计时</button>
+          </div>
+
+          <div class="timer-presets" id="timer-presets">
+            <button class="timer-preset" onclick="setTimerPreset(25)">25分钟</button>
+            <button class="timer-preset" onclick="setTimerPreset(45)">45分钟</button>
+            <button class="timer-preset" onclick="setTimerPreset(60)">60分钟</button>
+            <button class="timer-preset" onclick="setTimerPreset(90)">90分钟</button>
+            <button class="timer-preset" onclick="setTimerPreset(120)">120分钟</button>
+          </div>
+
+          <div class="timer-display" id="timer-display">25:00</div>
+
+          <div class="timer-sessions" id="timer-sessions"></div>
+
+          <div class="timer-subject-select">
+            <select id="timer-subject" style="width:200px;">
+              <option value="xingce-li">行测-理（数资）</option>
+              <option value="xingce-wen">行测-文（言语常识判断）</option>
+              <option value="shenlun">申论</option>
+              <option value="moka">模考/套卷</option>
+              <option value="qita">其他</option>
+            </select>
+          </div>
+
+          <div class="timer-actions">
+            <button class="timer-btn reset" onclick="resetTimer()">↺</button>
+            <button class="timer-btn start" id="timer-start-btn" onclick="toggleTimer()">▶</button>
+          </div>
+
+          <div style="margin-top:16px;font-size:0.78rem;color:var(--text-secondary);">
+            💡 计时结束后自动同步到打卡记录，专注学习攒基金！
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's Timer Sessions -->
+      <div class="card">
+        <div class="card-title">📋 今日计时记录</div>
+        <div id="timer-session-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SIDEBAR ==================== -->
+  <div class="sidebar">
+    <!-- Target Settings -->
+    <div class="card">
+      <div class="card-title">⚙️ 目标设置</div>
+      <div class="target-form" id="target-form">
+        <div class="form-group">
+          <label>目标岗位类别</label>
+          <select id="target-category" onchange="saveTarget()">
+            <option value="A">A类（综合管理）</option>
+            <option value="B">B类（行政执法）</option>
+            <option value="C">C类（乡镇基层）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>目标地区</label>
+          <select id="target-region" onchange="saveTarget()">
+            <option value="sunan">苏南（南京/苏州/无锡/常州）</option>
+            <option value="suzhong">苏中（南通/扬州/泰州/镇江）</option>
+            <option value="subei">苏北（徐州/盐城/淮安/连云港/宿迁）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>每日目标时长(h)</label>
+          <input type="number" id="target-hours" min="1" max="16" step="0.5" value="8" onchange="saveTarget()">
+        </div>
+        <div class="form-group">
+          <label>目标行测分数</label>
+          <input type="number" id="target-xingce" min="50" max="100" step="0.5" value="75" onchange="saveTarget()">
+        </div>
+        <div class="form-group">
+          <label>目标申论分数</label>
+          <input type="number" id="target-shenlun" min="50" max="100" step="0.5" value="70" onchange="saveTarget()">
+        </div>
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label>目标总分</label>
+          <div style="font-size:1.2rem;font-weight:700;color:var(--primary);" id="target-total-display">145</div>
+          <div style="font-size:0.78rem;color:var(--text-secondary);" id="target-advice-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fund Target -->
+    <div class="card">
+      <div class="card-title">🏔️ 旅行基金目标</div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label>西藏旅行预算（元）</label>
+        <input type="number" id="fund-goal" min="1000" max="100000" step="100" value="30000" onchange="saveFundGoal()">
+      </div>
+      <div style="font-size:0.8rem;color:var(--text-secondary);">
+        💡 参考：西藏7-10天自由行约 ¥5000-10000（含交通、住宿、餐饮、门票）
+      </div>
+    </div>
+
+    <!-- Today Summary -->
+    <div class="card">
+      <div class="card-title">📌 今日摘要</div>
+      <div id="today-summary" class="empty-state">
+        <div class="emoji">☕</div>
+        <p>今天还没有记录<br>快来打卡吧！</p>
+      </div>
+    </div>
+
+    <!-- Smart Advice -->
+    <div class="card">
+      <div class="card-title">💡 学习优化建议</div>
+      <div id="advice-container">
+        <div class="advice-item">
+          <strong>🎯 当前阶段：基础夯实期（6-7月）</strong><br>
+          全职备考建议每日学习 6-8 小时，重点搭建江苏特色考点知识体系。数字推理、图形拼接是江苏特有题型，务必专项攻克。
+        </div>
+        <div class="advice-item warn">
+          <strong>⚠️ 常见误区提醒</strong><br>
+          不要盲目刷外省模拟题！江苏省考独立命题，题型特色鲜明。全程以近5年江苏真题为核心训练材料。
+        </div>
+      </div>
+    </div>
+
+    <!-- Score Tracker -->
+    <div class="card">
+      <div class="card-title">📊 模考成绩追踪</div>
+      <div id="score-tracker" class="empty-state">
+        <div class="emoji">📝</div>
+        <p>暂无模考成绩记录<br>打卡时填写成绩即可追踪</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Import Modal -->
+<div class="modal-overlay" id="import-modal" style="display:none;">
+  <div class="modal">
+    <h3 style="margin-bottom:16px;">📤 导入全部数据</h3>
+    <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:12px;">粘贴之前导出的 JSON 数据即可恢复所有记录（学习+基金+账本）</p>
+    <textarea id="import-data" style="width:100%;height:200px;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:0.82rem;font-family:monospace;" placeholder="粘贴 JSON 数据..."></textarea>
+    <div style="display:flex;gap:10px;margin-top:16px;justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="document.getElementById('import-modal').style.display='none'">取消</button>
+      <button class="btn btn-primary" onclick="importAllData()">确认导入</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== DATA STORES ====================
+const STORAGE_KEY = 'js_exam_logs';
+const TARGET_KEY = 'js_exam_target';
+const FUND_KEY = 'js_exam_fund';
+const FUND_GOAL_KEY = 'js_exam_fund_goal';
+const LEDGER_KEY = 'js_exam_ledger';
+const BOOKS_KEY = 'js_exam_books';
+const READING_KEY = 'js_exam_reading';
+const WEIGHT_KEY = 'js_exam_weight';
+const TIME_BLOCKS_KEY = 'js_exam_timeblocks';
+
+function getLogs() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e) { return []; } }
+function saveLogs(logs) { localStorage.setItem(STORAGE_KEY, JSON.stringify(logs)); }
+
+function getTarget() {
+  try {
+    const d = JSON.parse(localStorage.getItem(TARGET_KEY) || '{}');
+    return { category: d.category || 'A', region: d.region || 'sunan', dailyHours: d.dailyHours || 8, xingce: d.xingce || 75, shenlun: d.shenlun || 70 };
+  } catch(e) { return { category: 'A', region: 'sunan', dailyHours: 8, xingce: 75, shenlun: 70 }; }
+}
+function saveTarget(t) { localStorage.setItem(TARGET_KEY, JSON.stringify(t)); }
+
+function getFundEntries() { try { return JSON.parse(localStorage.getItem(FUND_KEY) || '[]'); } catch(e) { return []; } }
+function saveFundEntries(entries) { localStorage.setItem(FUND_KEY, JSON.stringify(entries)); }
+
+function getFundGoal() { try { return parseInt(localStorage.getItem(FUND_GOAL_KEY)) || 30000; } catch(e) { return 30000; } }
+function saveFundGoal(v) { localStorage.setItem(FUND_GOAL_KEY, v.toString()); }
+
+function getLedgerEntries() { try { return JSON.parse(localStorage.getItem(LEDGER_KEY) || '[]'); } catch(e) { return []; } }
+function saveLedgerEntries(entries) { localStorage.setItem(LEDGER_KEY, JSON.stringify(entries)); }
+
+function getBooks() { try { return JSON.parse(localStorage.getItem(BOOKS_KEY) || '[]'); } catch(e) { return []; } }
+function saveBooks(books) { localStorage.setItem(BOOKS_KEY, JSON.stringify(books)); }
+
+function getReadingLogs() { try { return JSON.parse(localStorage.getItem(READING_KEY) || '[]'); } catch(e) { return []; } }
+function saveReadingLogs(logs) { localStorage.setItem(READING_KEY, JSON.stringify(logs)); }
+
+function getWeights() { try { return JSON.parse(localStorage.getItem(WEIGHT_KEY) || '[]'); } catch(e) { return []; } }
+function saveWeights(weights) { localStorage.setItem(WEIGHT_KEY, JSON.stringify(weights)); }
+
+function getTimeBlocks() { try { return JSON.parse(localStorage.getItem(TIME_BLOCKS_KEY) || '[]'); } catch(e) { return []; } }
+function saveTimeBlocks(blocks) { localStorage.setItem(TIME_BLOCKS_KEY, JSON.stringify(blocks)); }
+
+// ==================== TODAY ====================
+function getTodayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function getMonthStr(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); }
+
+// ==================== REWARD ENGINE ====================
+function calculateReward(hours, focus, subject) {
+  let reward = Math.round(hours * 10); // ¥10 per hour
+  if (focus === 5) reward += 5; // 5-star focus bonus
+  if (subject === 'moka') reward += 20; // mock exam bonus
+  return reward;
+}
+
+function checkStreakBonus(streak) {
+  // These are checked only once per streak milestone
+  const fundEntries = getFundEntries();
+  if (streak >= 30 && !fundEntries.some(e => e.source === 'streak_30')) return 100;
+  if (streak >= 14 && !fundEntries.some(e => e.source === 'streak_14')) return 50;
+  if (streak >= 7 && !fundEntries.some(e => e.source === 'streak_7')) return 30;
+  return 0;
+}
+
+function checkScoreImprovementBonus(newScore, scoreType) {
+  const logs = getLogs().filter(l => l.score && l.scoreType === scoreType).sort((a,b) => b.date.localeCompare(a.date));
+  if (logs.length < 2) return 0;
+  const prev = logs[1]; // second most recent
+  if (prev && newScore - prev.score >= 5) return 50;
+  return 0;
+}
+
+function addFundEntry(amount, source, note) {
+  const entries = getFundEntries();
+  entries.push({
+    date: getTodayStr(),
+    amount,
+    source,
+    note: note || '',
+    createdAt: new Date().toISOString(),
+  });
+  saveFundEntries(entries);
+}
+
+// ==================== STREAK CALC ====================
+function calcStreak() {
+  const logs = getLogs();
+  let streak = 0;
+  const today = new Date();
+  const dateSet = new Set(logs.map(l => l.date));
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    if (dateSet.has(ds)) streak++;
+    else break;
+  }
+  return streak;
+}
+
+// ==================== REFRESH ALL ====================
+function refreshAll() {
+  updateHeaderStats();
+  renderPhaseIndicator();
+  renderWeekGrid();
+  renderSubjectChart();
+  renderModuleProgress();
+  renderTrendChart();
+  renderTodaySummary();
+  renderAdvice();
+  renderScoreTracker();
+  renderHistory();
+  updateTargetDisplay();
+  renderFundPage();
+  renderLedgerPage();
+  renderReadingPage();
+  renderHealthPage();
+  renderTimerPage();
+  document.getElementById('log-date').value = getTodayStr();
+}
+
+function updateHeaderStats() {
+  const logs = getLogs();
+  const uniqueDays = new Set(logs.map(l => l.date)).size;
+  const totalHours = logs.reduce((s, l) => s + l.hours, 0);
+  const streak = calcStreak();
+
+  const examDate = new Date(2026, 11, 19);
+  const daysLeft = Math.max(0, Math.ceil((examDate - new Date()) / (1000*60*60*24)));
+
+  const fundTotal = getFundEntries().reduce((s, e) => s + e.amount, 0);
+
+  document.getElementById('stat-total-days').textContent = uniqueDays;
+  document.getElementById('stat-total-hours').textContent = totalHours.toFixed(1);
+  document.getElementById('stat-streak').textContent = streak;
+  document.getElementById('stat-days-left').textContent = daysLeft;
+  document.getElementById('stat-fund').textContent = '¥' + fundTotal.toLocaleString();
+}
+
+function renderPhaseIndicator() {
+  const month = new Date().getMonth() + 1;
+  const phases = [
+    { label: '基础夯实<br>6-7月', m: [6,7] },
+    { label: '专项刷题<br>8-9月', m: [8,9] },
+    { label: '真题冲刺<br>10-11月', m: [10,11] },
+    { label: '考前稳分<br>12月', m: [12] },
+  ];
+  let html = '', passed = true;
+  phases.forEach((p, i) => {
+    let cls = '';
+    if (p.m.includes(month)) { cls = 'active'; passed = false; }
+    else if (passed && i < phases.length - 1) cls = 'done';
+    html += `<div class="phase-dot ${cls}">${p.label}</div>`;
+  });
+  document.getElementById('phase-indicator').innerHTML = html;
+}
+
+function renderWeekGrid() {
+  const logs = getLogs();
+  const today = new Date();
+  const dayOfWeek = today.getDay();
+  const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+  let html = '';
+  const days = ['一','二','三','四','五','六','日'];
+  const todayStr = getTodayStr();
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() + mondayOffset + i);
+    const ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    const hours = logs.filter(l => l.date === ds).reduce((s, l) => s + l.hours, 0);
+    const isToday = ds === todayStr;
+    html += `<div class="week-day${isToday ? ' today' : ''}${hours === 0 ? ' zero' : ''}">
+      <div class="day-name">${days[i]}</div><div style="font-size:0.65rem;color:var(--text-secondary);">${d.getDate()}日</div>
+      <div class="hours">${hours > 0 ? hours.toFixed(1)+'h' : '—'}</div></div>`;
+  }
+  document.getElementById('week-grid').innerHTML = html;
+}
+
+function renderSubjectChart() {
+  const logs = getLogs();
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 30);
+  const recent = logs.filter(l => new Date(l.date) >= cutoff);
+  const subjectMap = {
+    'xingce-li': { name: '行测-理', hours: 0 }, 'xingce-wen': { name: '行测-文', hours: 0 },
+    'shenlun': { name: '申论', hours: 0 }, 'moka': { name: '模考', hours: 0 }, 'qita': { name: '其他', hours: 0 },
+  };
+  recent.forEach(l => { if (subjectMap[l.subject]) subjectMap[l.subject].hours += l.hours; });
+  const total = Object.values(subjectMap).reduce((s, v) => s + v.hours, 0);
+  const colors = ['#3b82f6', '#6366f1', '#10b981', '#f59e0b', '#8b5cf6'];
+  if (total === 0) { document.getElementById('subject-chart').innerHTML = '<div class="empty-state"><div class="emoji">📊</div><p>近30天暂无学习记录</p></div>'; return; }
+  let html = '', idx = 0;
+  for (const [key, val] of Object.entries(subjectMap)) {
+    if (val.hours === 0) continue;
+    const pct = ((val.hours / total) * 100).toFixed(1);
+    html += `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+      <div style="width:90px;font-size:0.82rem;font-weight:600;text-align:right;flex-shrink:0;">${val.name}</div>
+      <div style="flex:1;background:#e2e8f0;border-radius:4px;height:22px;overflow:hidden;">
+        <div style="width:${pct}%;height:100%;background:${colors[idx]};border-radius:4px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:0.72rem;color:white;font-weight:600;min-width:40px;">${val.hours.toFixed(1)}h</div>
+      </div><div style="width:48px;font-size:0.8rem;color:var(--text-secondary);text-align:right;">${pct}%</div></div>`;
+    idx++;
+  }
+  document.getElementById('subject-chart').innerHTML = html;
+}
+
+function renderModuleProgress() {
+  const target = getTarget();
+  const logs = getLogs();
+  const counts = {}; logs.forEach(l => { counts[l.subject] = (counts[l.subject] || 0) + 1; });
+  const totalSessions = Object.values(counts).reduce((a,b)=>a+b, 0) || 1;
+  const modules = [
+    { key: 'xingce-li', name: '行测-理（数资）', icon: '🧮', tip: '数字推理(江苏独有)、数学运算、资料分析' },
+    { key: 'xingce-wen', name: '行测-文（言语常识判断）', icon: '📖', tip: '言语理解、判断推理、常识判断、图形拼接' },
+    { key: 'shenlun', name: '申论', icon: '✍️', tip: target.category==='C'?'C类不考大作文，重点练应用文':'归纳概括、综合分析、应用文、大作文' },
+    { key: 'moka', name: '模考/套卷', icon: '📝', tip: '全真模考，训练时间分配和取舍策略' },
+    { key: 'qita', name: '其他', icon: '📰', tip: '时政积累、常识背诵、素材整理' },
+  ];
+  let html = '';
+  modules.forEach(m => {
+    const count = counts[m.key] || 0;
+    const pct = Math.min(100, (count / (totalSessions / modules.length)) * 100);
+    let cls = pct >= 70 ? 'high' : pct >= 40 ? 'mid' : 'low';
+    html += `<div class="progress-section">
+      <div class="progress-label"><span>${m.icon} ${m.name}</span><span>${count}次</span></div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill ${cls}" style="width:${pct}%"></div></div>
+      <div style="font-size:0.72rem;color:var(--text-secondary);margin-top:4px;">${m.tip}</div></div>`;
+  });
+  document.getElementById('module-progress').innerHTML = html;
+}
+
+function renderTrendChart() {
+  const logs = getLogs();
+  const today = new Date();
+  const data = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    const hours = logs.filter(l => l.date === ds).reduce((s, l) => s + l.hours, 0);
+    data.push({ label: (d.getMonth()+1)+'/'+d.getDate(), hours, isToday: ds === getTodayStr() });
+  }
+  const maxH = Math.max(...data.map(d => d.hours), 1);
+  const targetH = getTarget().dailyHours;
+  let html = '<div style="display:flex;align-items:flex-end;gap:4px;height:140px;padding:0 8px;">';
+  data.forEach(d => {
+    const h = Math.max(2, (d.hours / maxH) * 120);
+    const color = d.hours >= targetH ? '#10b981' : d.hours > 0 ? '#3b82f6' : '#e2e8f0';
+    html += `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+      <div style="font-size:0.7rem;font-weight:600;color:${d.hours > 0 ? 'var(--text)' : 'var(--text-secondary)'};">${d.hours > 0 ? d.hours.toFixed(1)+'h' : ''}</div>
+      <div style="width:100%;height:${h}px;background:${color};border-radius:4px 4px 0 0;${d.isToday ? 'border:2px solid #1d4ed8;' : ''}"></div>
+      <div style="font-size:0.65rem;color:var(--text-secondary);margin-top:4px;">${d.label}</div></div>`;
+  });
+  html += `</div><div style="margin-top:8px;font-size:0.75rem;color:var(--text-secondary);text-align:center;">— — 目标线: ${targetH}h/天 · 绿色=达标 —</div>`;
+  document.getElementById('trend-chart').innerHTML = html;
+}
+
+function renderTodaySummary() {
+  const logs = getLogs();
+  const todayStr = getTodayStr();
+  const todayLogs = logs.filter(l => l.date === todayStr);
+  const totalHours = todayLogs.reduce((s, l) => s + l.hours, 0);
+  const target = getTarget();
+  if (todayLogs.length === 0) { document.getElementById('today-summary').innerHTML = '<div class="empty-state"><div class="emoji">☕</div><p>今天还没有记录<br>快来打卡吧！</p></div>'; return; }
+  const subjNames = { 'xingce-li': '行测-理', 'xingce-wen': '行测-文', 'shenlun': '申论', 'moka': '模考', 'qita': '其他' };
+  let html = `<div style="font-size:0.88rem;">`;
+  html += `<div style="display:flex;justify-content:space-between;margin-bottom:10px;"><span>总时长</span><span style="font-weight:700;color:${totalHours >= target.dailyHours ? 'var(--success)' : 'var(--warning)'};">${totalHours.toFixed(1)}h / ${target.dailyHours}h</span></div>`;
+  todayLogs.forEach(l => {
+    html += `<div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--border);font-size:0.82rem;">
+      <span>${subjNames[l.subject] || l.subject}</span><span>${l.hours}h · 专注${'⭐'.repeat(l.focus || 3)}</span></div>`;
+    if (l.score) html += `<div style="font-size:0.75rem;color:var(--text-secondary);padding-left:12px;">成绩: ${l.score}分 (${l.scoreType || ''})</div>`;
+  });
+  html += `</div>`;
+  document.getElementById('today-summary').innerHTML = html;
+}
+
+function renderAdvice() {
+  const logs = getLogs();
+  const target = getTarget();
+  const month = new Date().getMonth() + 1;
+  const advice = [];
+  if (month >= 6 && month <= 7) {
+    advice.push({ cls: '', text: '<strong>🎯 当前阶段：基础夯实期（6-7月）</strong><br>全职备考建议每日学习 6-8 小时。重点攻克江苏特色考点：数字推理、图形拼接、特色类比。申论区分ABC三类框架，C类不考大作文需注意。' });
+    advice.push({ cls: 'warn', text: '<strong>⚠️ 基础期要点</strong><br>系统学理论课，不刷难题、不盲目刷题。整理专属错题本，申论每周至少2次小题精写。' });
+  } else if (month >= 8 && month <= 9) {
+    advice.push({ cls: '', text: '<strong>🎯 当前阶段：专项刷题期（8-9月）</strong><br>以题带点，提速提正确率。重点突破言语、判断、资料三大得分模块。每天刷题+当日复盘，杜绝只刷不复盘。' });
+  } else if (month >= 10 && month <= 11) {
+    advice.push({ cls: '', text: '<strong>🎯 当前阶段：真题冲刺期（10-11月）</strong><br>全程刷近5年江苏省考真题，不做外省模拟题！严格按考试时间全真模考，训练取舍策略和采分技巧。' });
+  } else if (month === 12) {
+    advice.push({ cls: '', text: '<strong>🎯 当前阶段：考前稳分期（12月）</strong><br>停止海量刷题，聚焦错题复盘。调整作息适应考场状态，规避时间分配和审题失误。12月19日考试在即，稳住心态最重要！' });
+  } else {
+    advice.push({ cls: '', text: '<strong>🎯 等待新一轮备考周期</strong><br>考试已结束，可以复盘本次考试得失，为下一轮备考做好准备。' });
+  }
+
+  if (logs.length > 5) {
+    const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 14);
+    const recent = logs.filter(l => new Date(l.date) >= cutoff);
+    const subjHours = {}; recent.forEach(l => { subjHours[l.subject] = (subjHours[l.subject] || 0) + l.hours; });
+    const totalH = Object.values(subjHours).reduce((a,b)=>a+b, 0);
+    const shenlunH = subjHours['shenlun'] || 0;
+    const xingceLiH = subjHours['xingce-li'] || 0;
+    const xingceWenH = subjHours['xingce-wen'] || 0;
+    const mokaH = subjHours['moka'] || 0;
+    if (totalH > 0) {
+      if (shenlunH / totalH < 0.2) advice.push({ cls: 'danger', text: '<strong>🔴 申论练习严重不足</strong><br>近两周申论时间占比不足20%。申论占笔试50%分数，且提分空间大，建议每日至少分配2小时给申论。' });
+      if (mokaH / totalH < 0.05 && logs.length > 10) advice.push({ cls: 'warn', text: '<strong>🟡 缺少模考训练</strong><br>建议每周至少安排1次全真模考，严格按考试时间（上午行测、下午申论），培养考场节奏感。' });
+      if (xingceLiH > xingceWenH * 2) advice.push({ cls: 'warn', text: '<strong>🟡 行测文理不平衡</strong><br>行测理时间远超行测文，注意江苏省考言语理解和判断推理分值占比高，不可偏废。' });
+    }
+    const daysWithLogs = new Set(recent.map(l => l.date)).size;
+    if (daysWithLogs < 10 && recent.length > 0) advice.push({ cls: 'warn', text: '<strong>🟡 学习不够持续</strong><br>近14天仅有 ' + daysWithLogs + ' 天有记录。全职备考建议保持每天学习节奏。' });
+    const avgHours = totalH / 14;
+    if (avgHours < 4) advice.push({ cls: 'danger', text: '<strong>🔴 日均学习时长偏低</strong><br>近14天日均仅 ' + avgHours.toFixed(1) + ' 小时。全职备考建议日均 6-8 小时。' });
+    else if (avgHours >= 6) advice.push({ cls: 'good', text: '<strong>🟢 学习时长不错</strong><br>近14天日均 ' + avgHours.toFixed(1) + ' 小时，保持这个节奏！注意劳逸结合。' });
+  }
+  const targetScore = target.xingce + target.shenlun;
+  advice.push({ cls: '', text: `<strong>🎯 目标分数分析</strong><br>目标总分 ${targetScore} 分。${target.region==='sunan' ? '苏南竞争激烈，A类建议冲刺140+。' : target.region==='suzhong' ? '苏中分数适中，A类128+即有机会进面。' : '苏北竞争压力较小，A类125+即可冲刺。'} ${target.category==='C' ? 'C类不考大作文，申论提分门槛更低。' : ''}` });
+  advice.push({ cls: '', text: '<strong>💪 江苏特色提醒</strong><br>江苏省考独立命题，数字推理、图形拼接、特色类比是江苏独有题型，务必专项训练。全程以江苏真题为核心。' });
+
+  let html = '';
+  advice.forEach(a => { html += `<div class="advice-item ${a.cls}">${a.text}</div>`; });
+  document.getElementById('advice-container').innerHTML = html;
+}
+
+function renderScoreTracker() {
+  const logs = getLogs();
+  const scoredLogs = logs.filter(l => l.score && l.scoreType).sort((a, b) => a.date.localeCompare(b.date));
+  if (scoredLogs.length === 0) { document.getElementById('score-tracker').innerHTML = '<div class="empty-state"><div class="emoji">📝</div><p>暂无模考成绩记录<br>打卡时填写成绩即可追踪</p></div>'; return; }
+  const recent = scoredLogs.slice(-8);
+  let html = '<div style="font-size:0.82rem;">';
+  recent.forEach((l, i) => {
+    const prev = i > 0 ? recent[i-1] : null;
+    let badge = '';
+    if (prev && prev.scoreType === l.scoreType) {
+      if (l.score > prev.score) badge = '<span class="score-badge up">↑' + (l.score - prev.score).toFixed(1) + '</span>';
+      else if (l.score < prev.score) badge = '<span class="score-badge down">↓' + (prev.score - l.score).toFixed(1) + '</span>';
+      else badge = '<span class="score-badge same">→</span>';
+    }
+    html += `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+      <div><div style="font-weight:600;">${l.date}</div><div style="font-size:0.72rem;color:var(--text-secondary);">${l.scoreType==='xingce'?'行测':l.scoreType==='shenlun'?'申论':'总分'} · ${l.note?l.note.slice(0,20):''}</div></div>
+      <div style="display:flex;align-items:center;gap:6px;"><span style="font-weight:700;font-size:1rem;">${l.score}</span>${badge}</div></div>`;
+  });
+  html += '</div>';
+  document.getElementById('score-tracker').innerHTML = html;
+}
+
+function renderHistory() {
+  const logs = getLogs();
+  const filter = document.getElementById('history-filter').value;
+  let filtered = logs.sort((a, b) => b.date.localeCompare(a.date));
+  if (filter !== 'all') filtered = filtered.filter(l => l.subject === filter);
+  const subjNames = { 'xingce-li': '行测-理', 'xingce-wen': '行测-文', 'shenlun': '申论', 'moka': '模考/套卷', 'qita': '其他' };
+  const subjIcons = { 'xingce-li': '🧮', 'xingce-wen': '📖', 'shenlun': '✍️', 'moka': '📝', 'qita': '📰' };
+  const iconClasses = { 'xingce-li': 'xingce', 'xingce-wen': 'xingce', 'shenlun': 'shenlun', 'moka': 'moka', 'qita': 'qita' };
+  if (filtered.length === 0) { document.getElementById('history-list').innerHTML = '<div class="empty-state"><div class="emoji">📭</div><p>暂无学习记录</p></div>'; return; }
+  let html = '';
+  filtered.forEach((l, i) => {
+    html += `<div class="log-item">
+      <div class="log-icon ${iconClasses[l.subject] || 'qita'}">${subjIcons[l.subject] || '📌'}</div>
+      <div class="log-info">
+        <div class="log-date">${l.date}</div>
+        <div class="log-desc">${subjNames[l.subject] || l.subject} · ${l.hours}h · 专注${'⭐'.repeat(l.focus || 3)}</div>
+        ${l.note ? `<div class="log-detail">${l.note}</div>` : ''}
+        ${l.score ? `<div class="log-meta"><span>📊 ${l.scoreType==='xingce'?'行测':l.scoreType==='shenlun'?'申论':'总分'} ${l.score}分</span></div>` : ''}
+      </div>
+      <div class="log-actions"><button class="btn btn-outline btn-sm" onclick="deleteLog(${i}, '${l.date}')">🗑️</button></div></div>`;
+  });
+  document.getElementById('history-list').innerHTML = html;
+}
+
+function deleteLog(filteredIndex, date) {
+  const logs = getLogs();
+  const filter = document.getElementById('history-filter').value;
+  let filtered = logs.sort((a, b) => b.date.localeCompare(a.date));
+  if (filter !== 'all') filtered = filtered.filter(l => l.subject === filter);
+  const target = filtered[filteredIndex];
+  const realIndex = logs.findIndex(l => l.date === target.date && l.subject === target.subject && l.hours === target.hours && l.note === target.note);
+  if (realIndex >= 0) { logs.splice(realIndex, 1); saveLogs(logs); refreshAll(); showToast('已删除记录'); }
+}
+
+// ==================== ADD LOG (with reward) ====================
+function addLog() {
+  const date = document.getElementById('log-date').value;
+  const hours = parseFloat(document.getElementById('log-hours').value);
+  const subject = document.getElementById('log-subject').value;
+  const focus = parseInt(document.getElementById('log-focus').value);
+  const note = document.getElementById('log-note').value.trim();
+  const score = document.getElementById('log-score').value;
+  const scoreType = document.getElementById('log-score-type').value;
+
+  if (!date) { showToast('请选择日期'); return; }
+  if (!hours || hours <= 0) { showToast('请填写学习时长'); return; }
+  if (hours > 16) { showToast('学习时长不能超过16小时'); return; }
+
+  const logs = getLogs();
+  logs.push({ date, hours, subject, focus, note, score: score ? parseFloat(score) : null, scoreType: score ? scoreType : null, createdAt: new Date().toISOString() });
+  saveLogs(logs);
+
+  // Auto reward
+  let reward = calculateReward(hours, focus, subject);
+  addFundEntry(reward, 'study', `学习${hours}h ${subject} · 专注${focus}星`);
+  let rewardMsg = `+¥${reward} 西藏基金`;
+
+  // Check streak bonus
+  const streak = calcStreak();
+  const streakBonus = checkStreakBonus(streak);
+  if (streakBonus > 0) {
+    addFundEntry(streakBonus, 'streak_' + streak, `连续打卡${streak}天奖励`);
+    rewardMsg += ` | 连续${streak}天额外 +¥${streakBonus}`;
+  }
+
+  // Check score improvement
+  if (score && scoreType) {
+    const scoreBonus = checkScoreImprovementBonus(parseFloat(score), scoreType);
+    if (scoreBonus > 0) {
+      addFundEntry(scoreBonus, 'score_improve', `成绩提升奖励 (${scoreType})`);
+      rewardMsg += ` | 成绩进步 +¥${scoreBonus}`;
+    }
+  }
+
+  document.getElementById('log-note').value = '';
+  document.getElementById('log-score').value = '';
+  document.getElementById('log-hours').value = '';
+  refreshAll();
+  showToast(`✅ 打卡成功！${rewardMsg} 🏔️`);
+}
+
+// ==================== TARGET ====================
+function saveTarget() {
+  const t = {
+    category: document.getElementById('target-category').value,
+    region: document.getElementById('target-region').value,
+    dailyHours: parseFloat(document.getElementById('target-hours').value) || 8,
+    xingce: parseFloat(document.getElementById('target-xingce').value) || 75,
+    shenlun: parseFloat(document.getElementById('target-shenlun').value) || 70,
+  };
+  saveTarget(t);
+  updateTargetDisplay();
+  refreshAll();
+  showToast('目标已更新');
+}
+
+function updateTargetDisplay() {
+  const t = getTarget();
+  document.getElementById('target-category').value = t.category;
+  document.getElementById('target-region').value = t.region;
+  document.getElementById('target-hours').value = t.dailyHours;
+  document.getElementById('target-xingce').value = t.xingce;
+  document.getElementById('target-shenlun').value = t.shenlun;
+  const total = t.xingce + t.shenlun;
+  document.getElementById('target-total-display').textContent = total;
+  let line = '';
+  if (t.region === 'sunan') line = t.category === 'A' ? '苏南A类建议冲刺 140+ 分' : t.category === 'B' ? '苏南B类建议冲刺 130-140 分' : '苏南C类建议冲刺 128-138 分';
+  else if (t.region === 'suzhong') line = t.category === 'A' ? '苏中A类建议冲刺 128-138 分' : t.category === 'B' ? '苏中B类建议冲刺 125-135 分' : '苏中C类建议冲刺 120-130 分';
+  else line = t.category === 'A' ? '苏北A类建议冲刺 125-132 分' : t.category === 'B' ? '苏北B类建议冲刺 122-130 分' : '苏北C类建议冲刺 115-125 分';
+  document.getElementById('target-advice-line').textContent = '📌 ' + line;
+}
+
+// ==================== FUND PAGE ====================
+function renderFundPage() {
+  const entries = getFundEntries();
+  const goal = getFundGoal();
+  const total = entries.reduce((s, e) => s + e.amount, 0);
+  const earned = entries.filter(e => e.source === 'study' || e.source.startsWith('streak_') || e.source === 'score_improve').reduce((s, e) => s + e.amount, 0);
+  const deposited = entries.filter(e => e.source === 'deposit').reduce((s, e) => s + e.amount, 0);
+  const pct = Math.min(100, (total / goal) * 100);
+
+  document.getElementById('fund-display').textContent = '¥' + total.toLocaleString();
+  document.getElementById('fund-target-text').textContent = '目标: ¥' + goal.toLocaleString();
+  document.getElementById('fund-pct').textContent = pct.toFixed(1) + '%';
+  document.getElementById('fund-bar').style.width = pct + '%';
+  document.getElementById('fund-earned').textContent = '¥' + earned.toLocaleString();
+  document.getElementById('fund-deposit').textContent = '¥' + deposited.toLocaleString();
+
+  // Milestones
+  const milestones = [3000, 6000, 10000, 15000, 20000, 25000, goal];
+  const milestoneNames = ['🎒 基础装备', '🚂 往返交通', '🏨 住宿搞定', '🗺️ 行程自由', '🏔️ 珠峰大本营', '🛍️ 豪华升级', '🎉 西藏我来了！'];
+  let mhtml = '';
+  milestones.forEach((m, i) => {
+    const reached = total >= m;
+    mhtml += `<div class="milestone${reached ? ' reached' : ''}">
+      <span class="milestone-icon">${reached ? '✅' : '🔒'}</span>
+      <span>¥${m.toLocaleString()}</span>
+      <span style="flex:1;text-align:right;">${milestoneNames[i]}</span>
+    </div>`;
+  });
+  document.getElementById('milestones').innerHTML = mhtml;
+
+  // Fund history
+  const fundHistory = [...entries].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 20);
+  if (fundHistory.length === 0) {
+    document.getElementById('fund-history').innerHTML = '<div class="empty-state"><div class="emoji">💰</div><p>还没有基金记录<br>学习打卡自动攒钱！</p></div>';
+  } else {
+    let fhtml = '';
+    fundHistory.forEach(e => {
+      const icon = e.source === 'study' ? '📚' : e.source.startsWith('streak_') ? '🔥' : e.source === 'score_improve' ? '📈' : '💳';
+      fhtml += `<div class="log-item">
+        <div class="log-icon income">${icon}</div>
+        <div class="log-info">
+          <div class="log-date">${e.date}</div>
+          <div class="log-desc" style="color:#059669;">+¥${e.amount.toLocaleString()}</div>
+          ${e.note ? `<div class="log-detail">${e.note}</div>` : ''}
+        </div></div>`;
+    });
+    document.getElementById('fund-history').innerHTML = fhtml;
+  }
+}
+
+function manualDeposit() {
+  const amount = parseInt(document.getElementById('deposit-amount').value);
+  const note = document.getElementById('deposit-note').value.trim();
+  if (!amount || amount <= 0) { showToast('请输入金额'); return; }
+  addFundEntry(amount, 'deposit', note || '手动存入');
+  document.getElementById('deposit-amount').value = '';
+  document.getElementById('deposit-note').value = '';
+  refreshAll();
+  showToast(`💳 已存入 ¥${amount} 到西藏基金！`);
+}
+
+function saveFundGoal() {
+  const v = parseInt(document.getElementById('fund-goal').value) || 30000;
+  saveFundGoal(v);
+  refreshAll();
+  showToast('基金目标已更新');
+}
+
+// ==================== LEDGER PAGE ====================
+const EXPENSE_CATEGORIES = ['🍔 餐饮', '🚌 交通', '🛒 购物', '🏠 房租/水电', '📱 通讯', '🎬 娱乐', '📚 学习', '💊 医疗', '💳 其他'];
+const INCOME_CATEGORIES = ['💼 工资', '🧧 红包/零花钱', '💰 兼职', '📦 退款', '💳 其他收入'];
+
+function onLedgerTypeChange() {
+  const type = document.getElementById('ledger-type').value;
+  const sel = document.getElementById('ledger-category');
+  const cats = type === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+  sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+}
+
+function addLedgerEntry() {
+  const date = document.getElementById('ledger-date').value;
+  const type = document.getElementById('ledger-type').value;
+  const amount = parseFloat(document.getElementById('ledger-amount').value);
+  const category = document.getElementById('ledger-category').value;
+  const note = document.getElementById('ledger-note').value.trim();
+
+  if (!date) { showToast('请选择日期'); return; }
+  if (!amount || amount <= 0) { showToast('请填写金额'); return; }
+
+  const entries = getLedgerEntries();
+  entries.push({ date, type, amount, category, note, createdAt: new Date().toISOString() });
+  saveLedgerEntries(entries);
+
+  document.getElementById('ledger-amount').value = '';
+  document.getElementById('ledger-note').value = '';
+  refreshAll();
+  showToast('📌 已记账');
+}
+
+function renderLedgerPage() {
+  const entries = getLedgerEntries();
+  const thisMonth = getMonthStr(new Date());
+
+  // Monthly summary
+  const monthEntries = entries.filter(e => e.date.startsWith(thisMonth));
+  const income = monthEntries.filter(e => e.type === 'income').reduce((s, e) => s + e.amount, 0);
+  const expense = monthEntries.filter(e => e.type === 'expense').reduce((s, e) => s + e.amount, 0);
+  const balance = income - expense;
+
+  document.querySelector('#ledger-summary .income .box-val').textContent = '¥' + income.toLocaleString();
+  document.querySelector('#ledger-summary .expense .box-val').textContent = '¥' + expense.toLocaleString();
+  document.querySelector('#ledger-summary .balance .box-val').textContent = '¥' + balance.toLocaleString();
+
+  // Expense breakdown
+  const expenseByCat = {};
+  monthEntries.filter(e => e.type === 'expense').forEach(e => {
+    expenseByCat[e.category] = (expenseByCat[e.category] || 0) + e.amount;
+  });
+  const totalExpense = Object.values(expenseByCat).reduce((a,b) => a+b, 0);
+  const colors = ['#ef4444','#f97316','#f59e0b','#eab308','#84cc16','#22c55e','#06b6d4','#3b82f6','#8b5cf6'];
+  if (totalExpense === 0) {
+    document.getElementById('expense-breakdown').innerHTML = '<div class="empty-state" style="padding:24px;"><p>本月暂无支出记录</p></div>';
+  } else {
+    let ehtml = '';
+    let ci = 0;
+    for (const [cat, amt] of Object.entries(expenseByCat).sort((a,b) => b[1]-a[1])) {
+      const pct = ((amt / totalExpense) * 100).toFixed(1);
+      ehtml += `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <div style="width:80px;font-size:0.8rem;text-align:right;flex-shrink:0;">${cat}</div>
+        <div style="flex:1;background:#e2e8f0;border-radius:4px;height:18px;overflow:hidden;">
+          <div style="width:${pct}%;height:100%;background:${colors[ci%colors.length]};border-radius:4px;display:flex;align-items:center;padding-left:6px;font-size:0.68rem;color:white;font-weight:600;">¥${amt.toFixed(0)}</div>
+        </div>
+        <div style="width:40px;font-size:0.75rem;color:var(--text-secondary);text-align:right;">${pct}%</div></div>`;
+      ci++;
+    }
+    document.getElementById('expense-breakdown').innerHTML = ehtml;
+  }
+
+  // Populate month filter
+  const months = [...new Set(entries.map(e => e.date.substring(0,7)))].sort().reverse();
+  const filterSel = document.getElementById('ledger-filter-month');
+  const currentFilter = filterSel.value;
+  filterSel.innerHTML = '<option value="all">全部</option>' + months.map(m => `<option value="${m}" ${m === currentFilter ? 'selected' : ''}>${m}</option>`).join('');
+
+  // Ledger history
+  renderLedgerHistory();
+}
+
+function renderLedgerHistory() {
+  const entries = getLedgerEntries();
+  const filter = document.getElementById('ledger-filter-month').value;
+  let filtered = entries.sort((a,b) => b.date.localeCompare(a.date));
+  if (filter !== 'all') filtered = filtered.filter(e => e.date.startsWith(filter));
+
+  if (filtered.length === 0) {
+    document.getElementById('ledger-history-list').innerHTML = '<div class="empty-state"><div class="emoji">📒</div><p>暂无账本记录</p></div>';
+    return;
+  }
+  let html = '';
+  filtered.forEach((e, i) => {
+    const isExpense = e.type === 'expense';
+    html += `<div class="log-item">
+      <div class="log-icon ${isExpense ? 'expense' : 'income'}">${isExpense ? '💸' : '💰'}</div>
+      <div class="log-info">
+        <div class="log-date">${e.date}</div>
+        <div class="log-desc" style="color:${isExpense ? 'var(--danger)' : '#059669'};">${isExpense ? '-' : '+'}¥${e.amount.toLocaleString()} · ${e.category}</div>
+        ${e.note ? `<div class="log-detail">${e.note}</div>` : ''}
+      </div>
+      <div class="log-actions"><button class="btn btn-outline btn-sm" onclick="deleteLedgerEntry(${i}, '${e.date}', '${e.createdAt}')">🗑️</button></div></div>`;
+  });
+  document.getElementById('ledger-history-list').innerHTML = html;
+}
+
+function deleteLedgerEntry(filteredIndex, date, createdAt) {
+  const entries = getLedgerEntries();
+  const realIndex = entries.findIndex(e => e.date === date && e.createdAt === createdAt);
+  if (realIndex >= 0) { entries.splice(realIndex, 1); saveLedgerEntries(entries); refreshAll(); showToast('已删除记录'); }
+}
+
+// ==================== READING PAGE ====================
+function renderReadingPage() {
+  const books = getBooks();
+  const readingLogs = getReadingLogs();
+
+  // Stats
+  const reading = books.filter(b => b.status === 'reading').length;
+  const done = books.filter(b => b.status === 'done').length;
+  const totalPages = books.reduce((s, b) => s + (b.currentPage || 0), 0);
+  document.querySelector('#reading-stats .income .box-val').textContent = reading;
+  document.querySelector('#reading-stats .balance .box-val').textContent = done;
+  document.querySelector('#reading-stats .expense .box-val').textContent = totalPages + '页';
+
+  // Book list
+  if (books.length === 0) {
+    document.getElementById('book-list').innerHTML = '<div class="empty-state"><div class="emoji">📚</div><p>书单还是空的<br>添加你的第一本书吧！</p></div>';
+    return;
+  }
+
+  const catMap = { '备考': 'beikao', '文学': 'wenxue', '社科': 'sheke', '技能': 'jineng', '其他': 'qita2' };
+  const catEmoji = { '备考': '📚', '文学': '📖', '社科': '🧠', '技能': '🔧', '其他': '📌' };
+
+  let html = '';
+  books.forEach((book, idx) => {
+    const pct = book.totalPages > 0 ? Math.min(100, ((book.currentPage || 0) / book.totalPages) * 100) : 0;
+    const catClass = catMap[book.category] || 'qita2';
+    const isDone = book.status === 'done';
+
+    // Recent reading logs for this book
+    const bookLogs = readingLogs.filter(l => l.bookId === book.id).sort((a,b) => b.date.localeCompare(a.date));
+    const todayLog = bookLogs.find(l => l.date === getTodayStr());
+    const todayPages = todayLog ? todayLog.pages : 0;
+
+    html += `<div class="book-card">
+      <div class="book-cover ${catClass}">${catEmoji[book.category] || '📌'}</div>
+      <div class="book-info">
+        <div class="book-title">${escHtml(book.title)}<span class="book-category-tag ${catClass}">${book.category}</span></div>
+        <div class="book-author">${book.author ? escHtml(book.author) : '未知作者'} · 共 ${book.totalPages} 页</div>
+        <div class="book-progress-wrap">
+          <div class="book-progress-label"><span>进度 ${book.currentPage || 0}/${book.totalPages} 页</span><span class="pct">${pct.toFixed(0)}%</span></div>
+          <div class="book-progress-bar"><div class="book-progress-fill ${isDone ? 'done' : 'active'}" style="width:${pct}%"></div></div>
+        </div>
+        <div class="reading-input-row">
+          <span style="font-size:0.78rem;color:var(--text-secondary);">今日读了</span>
+          <input type="number" id="read-pages-${idx}" min="1" max="${book.totalPages - (book.currentPage || 0)}" placeholder="页数" value="${todayPages || ''}">
+          <span style="font-size:0.78rem;color:var(--text-secondary);">页</span>
+          <button class="btn btn-sm btn-primary" onclick="recordReading('${book.id}', ${idx})">📖 记录</button>
+        </div>
+        ${bookLogs.length > 0 ? `<div style="font-size:0.72rem;color:var(--text-secondary);margin-top:6px;">最近阅读：${bookLogs[0].date} · ${bookLogs[0].pages}页${bookLogs[0].note ? ' — ' + escHtml(bookLogs[0].note) : ''}</div>` : ''}
+      </div>
+      <div class="book-actions">
+        <span class="book-status ${isDone ? 'done' : 'reading'}">${isDone ? '✅ 已读完' : '📖 在读'}</span>
+        ${!isDone ? `<button class="btn btn-sm btn-outline" onclick="markBookDone('${book.id}')">标记读完</button>` : ''}
+        <button class="btn btn-sm btn-outline" onclick="deleteBook('${book.id}')" style="color:var(--danger);">🗑️ 移除</button>
+      </div>
+    </div>`;
+  });
+  document.getElementById('book-list').innerHTML = html;
+}
+
+function escHtml(s) {
+  const div = document.createElement('div');
+  div.textContent = s;
+  return div.innerHTML;
+}
+
+function addBook() {
+  const title = document.getElementById('book-title').value.trim();
+  const author = document.getElementById('book-author').value.trim();
+  const totalPages = parseInt(document.getElementById('book-pages').value);
+  const category = document.getElementById('book-category').value;
+
+  if (!title) { showToast('请输入书名'); return; }
+  if (!totalPages || totalPages <= 0) { showToast('请输入总页数'); return; }
+
+  const books = getBooks();
+  books.push({
+    id: 'book_' + Date.now(),
+    title,
+    author,
+    totalPages,
+    category,
+    currentPage: 0,
+    status: 'reading',
+    createdAt: new Date().toISOString(),
+  });
+  saveBooks(books);
+
+  document.getElementById('book-title').value = '';
+  document.getElementById('book-author').value = '';
+  document.getElementById('book-pages').value = '';
+  refreshAll();
+  showToast('📚 已加入书单！');
+}
+
+function recordReading(bookId, idx) {
+  const pagesInput = document.getElementById('read-pages-' + idx);
+  const pages = parseInt(pagesInput.value);
+  if (!pages || pages <= 0) { showToast('请输入阅读页数'); return; }
+
+  const books = getBooks();
+  const book = books.find(b => b.id === bookId);
+  if (!book) return;
+
+  const newPage = Math.min(book.totalPages, (book.currentPage || 0) + pages);
+  book.currentPage = newPage;
+  if (newPage >= book.totalPages) book.status = 'done';
+  saveBooks(books);
+
+  // Save reading log
+  const logs = getReadingLogs();
+  // Update today's log or create new
+  const existingIdx = logs.findIndex(l => l.bookId === bookId && l.date === getTodayStr());
+  if (existingIdx >= 0) {
+    logs[existingIdx].pages += pages;
+  } else {
+    logs.push({
+      bookId,
+      date: getTodayStr(),
+      pages,
+      note: '',
+      createdAt: new Date().toISOString(),
+    });
+  }
+  saveReadingLogs(logs);
+
+  refreshAll();
+  showToast(`📖 ${book.title} +${pages}页 ${book.status === 'done' ? '🎉 读完啦！' : ''}`);
+}
+
+function markBookDone(bookId) {
+  const books = getBooks();
+  const book = books.find(b => b.id === bookId);
+  if (!book) return;
+  book.status = 'done';
+  book.currentPage = book.totalPages;
+  saveBooks(books);
+  refreshAll();
+  showToast(`🎉《${book.title}》标记为已读完！`);
+}
+
+function deleteBook(bookId) {
+  if (!confirm('确定要移除这本书吗？阅读记录会保留。')) return;
+  const books = getBooks();
+  saveBooks(books.filter(b => b.id !== bookId));
+  refreshAll();
+  showToast('已移除');
+}
+
+// ==================== HEALTH PAGE (体重 + 时间记录) ====================
+function renderHealthPage() {
+  renderWeightChart();
+  renderTimeBlocks();
+  renderTimeDistChart();
+}
+
+function renderTimerPage() {
+  updateTimerDisplay();
+  renderTimerSessions();
+  renderTimerSessionList();
+}
+
+function renderWeightChart() {
+  const weights = getWeights().sort((a,b) => a.date.localeCompare(b.date));
+  const container = document.getElementById('weight-chart');
+  const today = new Date();
+
+  if (weights.length === 0) {
+    container.innerHTML = '<div class="empty-state" style="padding:32px;"><div class="emoji">⚖️</div><p>还没有体重记录<br>开始记录你的体重变化吧</p></div>';
+    document.getElementById('weight-min').textContent = '';
+    document.getElementById('weight-avg').textContent = '';
+    document.getElementById('weight-max').textContent = '';
+    return;
+  }
+
+  // Use last 30 days
+  const cutoff = new Date(today); cutoff.setDate(cutoff.getDate() - 30);
+  const recent = weights.filter(w => new Date(w.date) >= cutoff);
+  const vals = recent.map(w => w.weight);
+  const minW = Math.min(...vals);
+  const maxW = Math.max(...vals);
+  const avgW = (vals.reduce((a,b)=>a+b, 0) / vals.length).toFixed(1);
+  const range = Math.max(maxW - minW, 3);
+
+  document.getElementById('weight-min').textContent = '最低: ' + minW.toFixed(1) + 'kg';
+  document.getElementById('weight-avg').textContent = '平均: ' + avgW + 'kg';
+  document.getElementById('weight-max').textContent = '最高: ' + maxW.toFixed(1) + 'kg';
+
+  const padding = 30;
+  const chartW = 620;
+  const chartH = 160;
+
+  // SVG chart
+  let svg = `<svg viewBox="0 0 ${chartW} ${chartH + 20}" style="width:100%;height:auto;max-height:200px;" xmlns="http://www.w3.org/2000/svg">`;
+
+  // Grid lines
+  for (let i = 0; i <= 4; i++) {
+    const y = padding + (chartH * i / 4);
+    const val = maxW - (range * i / 4);
+    svg += `<line x1="${padding}" y1="${y}" x2="${chartW - 10}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+    svg += `<text x="${padding - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#94a3b8">${val.toFixed(1)}</text>`;
+  }
+
+  // Line path
+  if (recent.length >= 2) {
+    let pathD = '';
+    const stepX = (chartW - padding - 10) / Math.max(recent.length - 1, 1);
+    recent.forEach((w, i) => {
+      const x = padding + i * stepX;
+      const y = padding + chartH - ((w.weight - minW) / range) * chartH;
+      pathD += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1) + ' ';
+    });
+    svg += `<path d="${pathD}" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+    // Dots and labels
+    recent.forEach((w, i) => {
+      const x = padding + i * stepX;
+      const y = padding + chartH - ((w.weight - minW) / range) * chartH;
+      svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#3b82f6" stroke="white" stroke-width="2"/>`;
+      svg += `<text x="${x.toFixed(1)}" y="${y.toFixed(1) - 8}" text-anchor="middle" font-size="9" fill="#1e293b" font-weight="600">${w.weight.toFixed(1)}</text>`;
+      // Date label every ~5 points
+      if (i % Math.max(1, Math.floor(recent.length / 5)) === 0 || i === recent.length - 1) {
+        const dateLabel = w.date.slice(5);
+        svg += `<text x="${x.toFixed(1)}" y="${chartH + 18}" text-anchor="middle" font-size="9" fill="#94a3b8">${dateLabel}</text>`;
+      }
+    });
+  }
+
+  svg += '</svg>';
+  container.innerHTML = svg;
+}
+
+function renderTimeBlocks() {
+  const todayStr = getTodayStr();
+  const blocks = getTimeBlocks().filter(b => b.date === todayStr).sort((a,b) => a.slot.localeCompare(b.slot));
+  const logs = getLogs().filter(l => l.date === todayStr);
+
+  const tagClass = { study: 'study', rest: 'rest', eat: 'eat', exercise: 'exercise', other: 'other' };
+  const activityIcon = { study: '📚', rest: '😴', eat: '🍽️', exercise: '🏃', other: '📌' };
+
+  const container = document.getElementById('time-blocks');
+
+  // Merge study time from exam logs
+  const totalStudyHours = logs.reduce((s, l) => s + l.hours, 0);
+
+  let html = '';
+  if (blocks.length === 0 && logs.length === 0) {
+    html = '<div class="empty-state" style="padding:20px;"><p>今天还没有时间记录<br>记录你的一天是怎么度过的</p></div>';
+  } else {
+    // Show auto-synced study summary
+    if (totalStudyHours > 0) {
+      html += `<div class="time-block" style="border-left:4px solid #3b82f6;margin-bottom:12px;">
+        <span class="time-tag study" style="min-width:70px;text-align:center;">📚 学习</span>
+        <span class="time-activity">从打卡自动同步</span>
+        <span style="font-weight:700;color:#2563eb;">${totalStudyHours.toFixed(1)}h</span>
+      </div>`;
+    }
+
+    blocks.forEach(b => {
+      html += `<div class="time-block">
+        <span class="time-range">${b.slot}</span>
+        <span class="time-tag ${tagClass[b.activity] || 'other'}">${activityIcon[b.activity] || '📌'} ${b.activity === 'study' ? '学习' : b.activity === 'rest' ? '休息' : b.activity === 'eat' ? '吃饭' : b.activity === 'exercise' ? '运动' : '其他'}</span>
+        <span class="time-activity">${escHtml(b.note || '')}</span>
+        <button class="btn btn-sm btn-outline" onclick="deleteTimeBlock('${b.createdAt}')" style="margin-left:auto;flex-shrink:0;">🗑️</button>
+      </div>`;
+    });
+  }
+
+  container.innerHTML = html;
+}
+
+function renderTimeDistChart() {
+  const today = new Date();
+  const blocks = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    const dayBlocks = getTimeBlocks().filter(b => b.date === ds);
+    const dayLogs = getLogs().filter(l => l.date === ds);
+    blocks.push({ date: ds, blocks: dayBlocks, logs: dayLogs });
+  }
+
+  const activityNames = { study: '学习', rest: '休息', eat: '吃饭', exercise: '运动', other: '其他' };
+  const activityColors = { study: '#3b82f6', rest: '#10b981', eat: '#f59e0b', exercise: '#ef4444', other: '#94a3b8' };
+  const allActivities = ['study', 'rest', 'eat', 'exercise', 'other'];
+
+  // Aggregate by day
+  const dailyData = blocks.map(b => {
+    const counts = {};
+    allActivities.forEach(a => counts[a] = 0);
+    b.blocks.forEach(bl => { counts[bl.activity] = (counts[bl.activity] || 0) + 1; });
+    // Add study hours as count from logs
+    const studyH = b.logs.reduce((s, l) => s + l.hours, 0);
+    if (studyH > 0) counts.study += Math.round(studyH);
+    return { date: b.date, counts };
+  });
+
+  const hasData = dailyData.some(d => Object.values(d.counts).some(v => v > 0));
+  if (!hasData) {
+    document.getElementById('time-dist-chart').innerHTML = '<div class="empty-state" style="padding:24px;"><p>近7天暂无时间记录</p></div>';
+    return;
+  }
+
+  const maxVal = Math.max(...dailyData.map(d => Object.values(d.counts).reduce((a,b)=>a+b, 0)), 1);
+
+  let html = '<div style="display:flex;align-items:flex-end;gap:6px;height:130px;padding:0 4px;">';
+  dailyData.forEach(d => {
+    let bars = '';
+    let cumulative = 0;
+    allActivities.forEach(a => {
+      const v = d.counts[a] || 0;
+      const h = Math.max(0, (v / maxVal) * 110);
+      if (v > 0) {
+        bars += `<div style="position:absolute;bottom:${cumulative}px;width:100%;height:${h}px;background:${activityColors[a]};border-radius:2px;" title="${activityNames[a]}: ${v}h"></div>`;
+        cumulative += h;
+      }
+    });
+    const dateLabel = d.date.slice(5);
+    html += `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+      <div style="position:relative;width:100%;height:110px;">${bars}</div>
+      <div style="font-size:0.6rem;color:var(--text-secondary);">${dateLabel}</div>
+    </div>`;
+  });
+  html += '</div>';
+
+  // Legend
+  html += '<div style="display:flex;gap:12px;margin-top:10px;justify-content:center;flex-wrap:wrap;font-size:0.72rem;">';
+  allActivities.forEach(a => {
+    html += `<span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:${activityColors[a]};display:inline-block;"></span>${activityNames[a]}</span>`;
+  });
+  html += '</div>';
+
+  document.getElementById('time-dist-chart').innerHTML = html;
+}
+
+function recordWeight() {
+  const weight = parseFloat(document.getElementById('weight-value').value);
+  const date = document.getElementById('weight-date').value || getTodayStr();
+  if (!weight || weight <= 0) { showToast('请输入体重'); return; }
+
+  const weights = getWeights();
+  // Update if same date exists
+  const existing = weights.findIndex(w => w.date === date);
+  if (existing >= 0) weights[existing].weight = weight;
+  else weights.push({ date, weight, createdAt: new Date().toISOString() });
+
+  saveWeights(weights);
+  document.getElementById('weight-value').value = '';
+  refreshAll();
+  showToast(`⚖️ ${date} 体重 ${weight}kg 已记录`);
+}
+
+function addTimeBlock() {
+  const slot = document.getElementById('time-slot').value;
+  const activity = document.getElementById('time-activity').value;
+  const note = document.getElementById('time-note').value.trim();
+  const date = getTodayStr();
+
+  const blocks = getTimeBlocks();
+  blocks.push({ date, slot, activity, note, createdAt: new Date().toISOString() });
+  saveTimeBlocks(blocks);
+
+  document.getElementById('time-note').value = '';
+  refreshAll();
+  showToast('⏰ 时间段已记录');
+}
+
+function deleteTimeBlock(createdAt) {
+  const blocks = getTimeBlocks();
+  saveTimeBlocks(blocks.filter(b => b.createdAt !== createdAt));
+  refreshAll();
+  showToast('已删除');
+}
+
+// ==================== TIMER ====================
+let timerInterval = null;
+let timerSeconds = 0;
+let timerRunning = false;
+let timerMode = 'pomodoro'; // pomodoro | countup | countdown
+let timerPomodoroCount = 0;
+const POMODORO_WORK = 25 * 60;
+const POMODORO_BREAK = 5 * 60;
+let timerIsBreak = false;
+
+function setTimerMode(mode, btn) {
+  timerMode = mode;
+  document.querySelectorAll('.timer-mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  resetTimer();
+}
+
+function setTimerPreset(minutes) {
+  timerMode = 'countdown';
+  document.querySelectorAll('.timer-mode-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.timer-mode-btn')[2].classList.add('active');
+  timerSeconds = minutes * 60;
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const mins = Math.floor(Math.abs(timerSeconds) / 60);
+  const secs = Math.abs(timerSeconds) % 60;
+  const sign = timerMode === 'countup' && timerSeconds > 0 ? '' : '';
+  const display = document.getElementById('timer-display');
+  if (timerMode === 'countup') {
+    display.textContent = sign + String(mins).padStart(2,'0') + ':' + String(secs).padStart(2,'0');
+  } else {
+    display.textContent = String(mins).padStart(2,'0') + ':' + String(secs).padStart(2,'0');
+  }
+  display.className = 'timer-display' + (timerRunning ? ' running' : '');
+
+  // Update button
+  const btn = document.getElementById('timer-start-btn');
+  btn.textContent = timerRunning ? '⏸' : '▶';
+  btn.className = 'timer-btn ' + (timerRunning ? 'pause' : 'start');
+}
+
+function toggleTimer() {
+  if (timerRunning) {
+    pauseTimer();
+  } else {
+    startTimer();
+  }
+}
+
+function startTimer() {
+  if (timerRunning) return;
+  if (timerMode === 'countdown' && timerSeconds <= 0) {
+    // Default to 25 min
+    timerSeconds = POMODORO_WORK;
+  }
+  if (timerMode === 'countup') timerSeconds = timerSeconds || 0;
+  timerRunning = true;
+  updateTimerDisplay();
+  renderTimerSessions();
+
+  timerInterval = setInterval(() => {
+    if (timerMode === 'countup') {
+      timerSeconds++;
+    } else {
+      timerSeconds--;
+    }
+    updateTimerDisplay();
+
+    if (timerMode !== 'countup' && timerSeconds <= 0) {
+      timerComplete();
+    }
+  }, 1000);
+}
+
+function pauseTimer() {
+  timerRunning = false;
+  clearInterval(timerInterval);
+  updateTimerDisplay();
+  renderTimerSessions();
+}
+
+function resetTimer() {
+  timerRunning = false;
+  clearInterval(timerInterval);
+  if (timerMode === 'pomodoro') timerSeconds = POMODORO_WORK;
+  else if (timerMode === 'countdown') timerSeconds = POMODORO_WORK;
+  else timerSeconds = 0;
+  timerIsBreak = false;
+  timerPomodoroCount = 0;
+  updateTimerDisplay();
+  renderTimerSessions();
+  renderTimerSessionList();
+}
+
+function timerComplete() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  const hours = timerMode === 'pomodoro' ? (POMODORO_WORK / 3600) : ((timerMode === 'countdown' ? (POMODORO_WORK) : timerSeconds) / 3600);
+  const actualHours = Math.round((timerMode === 'countup' ? timerSeconds : (timerMode === 'pomodoro' ? POMODORO_WORK : 0)) / 3600 * 10) / 10 || 0.5;
+
+  if (timerMode === 'pomodoro') {
+    timerPomodoroCount++;
+    if (!timerIsBreak) {
+      // Work session completed - auto log
+      const subject = document.getElementById('timer-subject').value;
+      const logs = getLogs();
+      logs.push({
+        date: getTodayStr(),
+        hours: parseFloat((POMODORO_WORK / 3600).toFixed(1)),
+        subject: subject,
+        focus: 4,
+        note: `🍅 番茄钟 #${timerPomodoroCount} · ${POMODORO_WORK/60}分钟专注`,
+        score: null,
+        scoreType: null,
+        createdAt: new Date().toISOString(),
+      });
+      saveLogs(logs);
+      // Reward
+      const reward = calculateReward(parseFloat((POMODORO_WORK / 3600).toFixed(1)), 4, subject);
+      addFundEntry(reward, 'study', `🍅 番茄钟 ${POMODORO_WORK/60}分钟`);
+      refreshAll();
+
+      // Start break
+      timerIsBreak = true;
+      timerSeconds = POMODORO_BREAK;
+      updateTimerDisplay();
+      renderTimerSessions();
+      showToast(`🍅 完成！+¥${reward} 基金 | 休息5分钟~`);
+      return;
+    } else {
+      // Break completed
+      timerIsBreak = false;
+      timerSeconds = POMODORO_WORK;
+      updateTimerDisplay();
+      renderTimerSessions();
+      showToast('☕ 休息结束，开始新的番茄钟！');
+      return;
+    }
+  }
+
+  // Countdown completed
+  if (timerMode === 'countdown') {
+    const subject = document.getElementById('timer-subject').value;
+    const logs = getLogs();
+    logs.push({
+      date: getTodayStr(),
+      hours: actualHours,
+      subject: subject,
+      focus: 4,
+      note: `⏲️ 计时完成 · ${actualHours}h`,
+      score: null, scoreType: null,
+      createdAt: new Date().toISOString(),
+    });
+    saveLogs(logs);
+    const reward = calculateReward(actualHours, 4, subject);
+    addFundEntry(reward, 'study', `⏲️ 倒计时 ${actualHours}h`);
+    refreshAll();
+    timerSeconds = 0;
+    updateTimerDisplay();
+    showToast(`⏲️ 计时完成！+¥${reward} 基金`);
+  }
+}
+
+function renderTimerSessions() {
+  const container = document.getElementById('timer-sessions');
+  if (timerMode === 'pomodoro') {
+    let html = '';
+    for (let i = 0; i < Math.max(timerPomodoroCount + (timerRunning && !timerIsBreak ? 1 : 0), 4); i++) {
+      html += `<span class="timer-session-dot${i < timerPomodoroCount ? ' done' : ''}"></span>`;
+    }
+    container.innerHTML = html;
+  } else {
+    container.innerHTML = '';
+  }
+}
+
+function renderTimerSessionList() {
+  const todayStr = getTodayStr();
+  const logs = getLogs().filter(l => l.date === todayStr && l.note && (l.note.includes('🍅') || l.note.includes('⏲️')));
+  const container = document.getElementById('timer-session-list');
+  if (logs.length === 0) {
+    container.innerHTML = '<div class="empty-state" style="padding:20px;"><p>今天还没有计时记录</p></div>';
+    return;
+  }
+  const totalMin = logs.reduce((s, l) => s + l.hours * 60, 0);
+  let html = `<div style="font-size:0.85rem;margin-bottom:12px;font-weight:600;">共 ${logs.length} 次计时 · 累计 ${Math.floor(totalMin/60)}h${Math.round(totalMin%60)}min</div>`;
+  logs.forEach(l => {
+    html += `<div class="time-block">
+      <span class="time-tag study">⏲️</span>
+      <span class="time-activity">${l.note}</span>
+      <span style="font-weight:700;color:var(--primary);">${l.hours}h</span>
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+function exportAllData() {
+  const data = {
+    logs: getLogs(),
+    target: getTarget(),
+    fundEntries: getFundEntries(),
+    fundGoal: getFundGoal(),
+    ledgerEntries: getLedgerEntries(),
+    books: getBooks(),
+    readingLogs: getReadingLogs(),
+    weights: getWeights(),
+    timeBlocks: getTimeBlocks(),
+    exportTime: new Date().toISOString(),
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '江苏考公全数据备份_' + getTodayStr() + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('全部数据已导出（学习+基金+账本+阅读）');
+}
+
+function importAllDataPrompt() {
+  document.getElementById('import-modal').style.display = 'flex';
+}
+
+function importAllData() {
+  try {
+    const raw = document.getElementById('import-data').value;
+    const data = JSON.parse(raw);
+    if (data.logs) saveLogs(data.logs);
+    if (data.target) saveTarget(data.target);
+    if (data.fundEntries) saveFundEntries(data.fundEntries);
+    if (data.fundGoal) saveFundGoal(data.fundGoal);
+    if (data.ledgerEntries) saveLedgerEntries(data.ledgerEntries);
+    if (data.books) saveBooks(data.books);
+    if (data.readingLogs) saveReadingLogs(data.readingLogs);
+    if (data.weights) saveWeights(data.weights);
+    if (data.timeBlocks) saveTimeBlocks(data.timeBlocks);
+    document.getElementById('import-modal').style.display = 'none';
+    refreshAll();
+    showToast('✅ 全部数据导入成功！');
+  } catch(e) {
+    showToast('JSON 解析失败，请检查数据格式');
+  }
+}
+
+// ==================== TABS ====================
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  const tabMap = { dashboard: 0, log: 1, history: 2, fund: 3, ledger: 4, reading: 5, health: 6, timer: 7 };
+  document.querySelectorAll('.tab')[tabMap[name] || 0].classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'history') renderHistory();
+  if (name === 'fund') renderFundPage();
+  if (name === 'ledger') renderLedgerPage();
+  if (name === 'reading') renderReadingPage();
+  if (name === 'health') renderHealthPage();
+  if (name === 'timer') renderTimerPage();
+}
+
+// ==================== UTILS ====================
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ==================== DEMO DATA ====================
+function loadDemoData() {
+  if (getLogs().length > 0) return;
+
+  const today = new Date();
+  const demos = [];
+  const subjs = ['xingce-li', 'xingce-wen', 'shenlun', 'moka', 'qita'];
+  const notes = [
+    '攻克数字推理5道典型题，掌握等差数列和等比数列技巧',
+    '完成言语理解30题，正确率72%，主旨题仍有薄弱',
+    '练习申论归纳概括题2道，学习了分类整理法',
+    '全真模考行测，用时118分钟，资料分析超时5分钟',
+    '背诵时政热点10条，积累申论规范表达20个',
+    '判断推理专项训练25题，逻辑判断正确率80%',
+    '申论应用文练习1篇，重点训练倡议书格式',
+    '资料分析速算技巧练习，掌握截位直除和特征数字法',
+    '图形推理专项15题，江苏特色拼接题仍需加强',
+    '完成套卷练习，行测68分，数量关系正确率偏低',
+  ];
+
+  for (let i = 20; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    if (d.getDay() === 0 && i > 2) continue;
+    const ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    const count = Math.random() > 0.5 ? 2 : 1;
+    for (let j = 0; j < count; j++) {
+      demos.push({
+        date: ds,
+        hours: parseFloat((1.5 + Math.random() * 3.5).toFixed(1)),
+        subject: subjs[Math.floor(Math.random() * subjs.length)],
+        focus: Math.floor(Math.random() * 3) + 3,
+        note: notes[Math.floor(Math.random() * notes.length)],
+        score: Math.random() > 0.7 ? parseFloat((60 + Math.random() * 20).toFixed(1)) : null,
+        scoreType: Math.random() > 0.7 ? (Math.random() > 0.5 ? 'xingce' : 'shenlun') : null,
+        createdAt: new Date().toISOString(),
+      });
+    }
+  }
+  saveLogs(demos);
+  saveTarget({ category: 'A', region: 'sunan', dailyHours: 8, xingce: 75, shenlun: 70 });
+
+  // Demo fund data
+  const fundDemos = [];
+  let fundDate = new Date(today);
+  for (let i = 20; i >= 0; i--) {
+    fundDate = new Date(today); fundDate.setDate(fundDate.getDate() - i);
+    const ds = fundDate.getFullYear() + '-' + String(fundDate.getMonth()+1).padStart(2,'0') + '-' + String(fundDate.getDate()).padStart(2,'0');
+    fundDemos.push({ date: ds, amount: Math.floor(Math.random() * 60) + 20, source: 'study', note: '学习奖励', createdAt: new Date().toISOString() });
+  }
+  fundDemos.push({ date: getTodayStr(), amount: 200, source: 'deposit', note: '省下的外卖钱', createdAt: new Date().toISOString() });
+  saveFundEntries(fundDemos);
+  saveFundGoal(30000);
+
+  // Demo ledger data
+  const ledgerDemos = [];
+  const expenseNotes = ['午餐外卖', '地铁充值', '买了本行测题库', '咖啡', '打印资料', '话费', '视频会员', '零食', '日用品', '公交卡'];
+  for (let i = 15; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    ledgerDemos.push({ date: ds, type: 'expense', amount: parseFloat((5 + Math.random() * 45).toFixed(1)), category: EXPENSE_CATEGORIES[Math.floor(Math.random() * EXPENSE_CATEGORIES.length)], note: expenseNotes[Math.floor(Math.random() * expenseNotes.length)], createdAt: new Date().toISOString() });
+  }
+  ledgerDemos.push({ date: getTodayStr(), type: 'income', amount: 200, category: '🧧 红包/零花钱', note: '爸妈给的零花钱', createdAt: new Date().toISOString() });
+  saveLedgerEntries(ledgerDemos);
+
+  // Demo reading data
+  const readingDemos = [
+    { id: 'book_demo_1', title: '申论范文100篇', author: '粉笔公考', totalPages: 380, category: '备考', currentPage: 156, status: 'reading', createdAt: new Date().toISOString() },
+    { id: 'book_demo_2', title: '行测思维导图', author: '华图教育', totalPages: 420, category: '备考', currentPage: 210, status: 'reading', createdAt: new Date().toISOString() },
+    { id: 'book_demo_3', title: '平凡的世界', author: '路遥', totalPages: 1100, category: '文学', currentPage: 320, status: 'reading', createdAt: new Date().toISOString() },
+    { id: 'book_demo_4', title: '江苏省考历年真题解析', author: '中公教育', totalPages: 280, category: '备考', currentPage: 280, status: 'done', createdAt: new Date().toISOString() },
+  ];
+  saveBooks(readingDemos);
+
+  const readingLogDemos = [];
+  for (let i = 15; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    readingLogDemos.push({ bookId: 'book_demo_1', date: ds, pages: Math.floor(Math.random() * 20) + 5, note: '', createdAt: new Date().toISOString() });
+    readingLogDemos.push({ bookId: 'book_demo_3', date: ds, pages: Math.floor(Math.random() * 15) + 3, note: '', createdAt: new Date().toISOString() });
+  }
+  saveReadingLogs(readingLogDemos);
+
+  // Demo weight data
+  const weightDemos = [];
+  for (let i = 20; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    weightDemos.push({ date: ds, weight: parseFloat((67 + Math.sin(i * 0.3) * 1.5 + (Math.random() - 0.5) * 0.8).toFixed(1)), createdAt: new Date().toISOString() });
+  }
+  saveWeights(weightDemos);
+
+  // Demo time blocks
+  const timeDemos = [];
+  const slots = ['07:00-08:00','08:00-09:00','12:00-13:00','13:00-14:00','18:00-19:00','19:00-20:00','22:00-23:00'];
+  const activities = ['rest','study','eat','rest','eat','exercise','rest'];
+  const tnotes = ['起床洗漱','晨读背诵','午餐','午休','晚餐','跑步3km','准备睡觉'];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    slots.forEach((slot, j) => {
+      timeDemos.push({ date: ds, slot, activity: activities[j], note: tnotes[j], createdAt: new Date().toISOString() });
+    });
+  }
+  saveTimeBlocks(timeDemos);
+}
+
+// ==================== INIT ====================
+window.addEventListener('DOMContentLoaded', () => {
+  loadDemoData();
+  document.getElementById('log-date').value = getTodayStr();
+  document.getElementById('ledger-date').value = getTodayStr();
+  document.getElementById('weight-date').value = getTodayStr();
+  document.getElementById('fund-goal').value = getFundGoal();
+  onLedgerTypeChange();
+  updateTargetDisplay();
+  refreshAll();
+});
+
+document.getElementById('import-modal').addEventListener('click', function(e) {
+  if (e.target === this) this.style.display = 'none';
+});
+</script>
+
+</body>
+</html>
