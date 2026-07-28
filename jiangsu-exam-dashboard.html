@@ -369,58 +369,6 @@ body {
 .time-tag.other { background: #F5F3FF; color: #8B87A1; }
 
 .inline-form-row { display: flex; gap: 10px; align-items: flex-end; }
-
-/* ==================== TIMER STYLES ==================== */
-.timer-container { text-align: center; padding: 16px 0; }
-.timer-display {
-  font-size: 5rem; font-weight: 200; letter-spacing: 4px;
-  color: var(--text); font-variant-numeric: tabular-nums;
-  font-family: -apple-system, 'SF Mono', 'Menlo', monospace;
-  margin: 20px 0;
-}
-.timer-display.running { color: var(--primary); }
-.timer-mode-select {
-  display: flex; gap: 6px; justify-content: center; margin-bottom: 20px;
-}
-.timer-mode-btn {
-  padding: 8px 18px; border-radius: 20px; border: 1.5px solid var(--border);
-  background: white; font-size: 0.82rem; font-weight: 600; cursor: pointer;
-  color: var(--text-secondary); transition: all 0.2s;
-}
-.timer-mode-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
-.timer-mode-btn:hover:not(.active) { border-color: var(--primary); color: var(--primary); }
-
-.timer-presets { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
-.timer-preset {
-  padding: 8px 16px; border-radius: 20px; border: 1.5px solid var(--border);
-  background: white; font-size: 0.82rem; cursor: pointer;
-  color: var(--text-secondary); transition: all 0.2s;
-}
-.timer-preset:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
-
-.timer-actions { display: flex; gap: 12px; justify-content: center; margin-top: 8px; }
-.timer-btn {
-  width: 64px; height: 64px; border-radius: 50%; border: none;
-  font-size: 1.5rem; cursor: pointer; transition: all 0.2s;
-  display: flex; align-items: center; justify-content: center;
-}
-.timer-btn.start { background: var(--primary); color: white; }
-.timer-btn.start:hover { background: var(--primary-hover); transform: scale(1.05); }
-.timer-btn.pause { background: var(--warning); color: white; }
-.timer-btn.reset { background: var(--primary-light); color: var(--primary); }
-.timer-btn.reset:hover { background: #E0DCF5; }
-
-.timer-sessions { margin-top: 24px; }
-.timer-session-dot {
-  display: inline-block; width: 10px; height: 10px; border-radius: 50%;
-  margin: 0 3px; background: var(--primary-light);
-}
-.timer-session-dot.done { background: var(--primary); }
-.timer-subject-select { margin-top: 12px; }
-.timer-subject-select select {
-  padding: 8px 14px; border-radius: var(--radius-sm); border: 1.5px solid var(--border);
-  font-size: 0.85rem; background: #FAFAFD; color: var(--text);
-}
 </style>
 </head>
 <body>
@@ -464,7 +412,6 @@ body {
       <button class="tab" onclick="switchTab('ledger')">💰 日常账本</button>
       <button class="tab" onclick="switchTab('reading')">📖 阅读书单</button>
       <button class="tab" onclick="switchTab('health')">⏱️ 时间&体重</button>
-      <button class="tab" onclick="switchTab('timer')">⏲️ 计时器</button>
     </div>
 
     <!-- ==================== DASHBOARD TAB ==================== -->
@@ -510,8 +457,8 @@ body {
             <input type="date" id="log-date">
           </div>
           <div class="form-group">
-            <label>学习时长（小时）</label>
-            <input type="number" id="log-hours" min="0.5" max="16" step="0.5" placeholder="如 6.5">
+            <label>学习时长（分钟）</label>
+            <input type="number" id="log-hours" min="10" max="960" step="5" placeholder="如 120（即2小时）">
           </div>
           <div class="form-group">
             <label>科目</label>
@@ -775,18 +722,12 @@ body {
         <div id="time-blocks"></div>
         <div class="quick-log-form" style="margin-top:16px;">
           <div class="form-group">
-            <label>时间段</label>
-            <select id="time-slot">
-              <option value="06:00-07:00">06:00-07:00</option><option value="07:00-08:00">07:00-08:00</option>
-              <option value="08:00-09:00" selected>08:00-09:00</option><option value="09:00-10:00">09:00-10:00</option>
-              <option value="10:00-11:00">10:00-11:00</option><option value="11:00-12:00">11:00-12:00</option>
-              <option value="12:00-13:00">12:00-13:00</option><option value="13:00-14:00">13:00-14:00</option>
-              <option value="14:00-15:00">14:00-15:00</option><option value="15:00-16:00">15:00-16:00</option>
-              <option value="16:00-17:00">16:00-17:00</option><option value="17:00-18:00">17:00-18:00</option>
-              <option value="18:00-19:00">18:00-19:00</option><option value="19:00-20:00">19:00-20:00</option>
-              <option value="20:00-21:00">20:00-21:00</option><option value="21:00-22:00">21:00-22:00</option>
-              <option value="22:00-23:00">22:00-23:00</option><option value="23:00-24:00">23:00-24:00</option>
-            </select>
+            <label>开始时间</label>
+            <input type="time" id="time-start" value="08:00" step="300">
+          </div>
+          <div class="form-group">
+            <label>结束时间</label>
+            <input type="time" id="time-end" value="09:00" step="300">
           </div>
           <div class="form-group">
             <label>活动类型</label>
@@ -812,61 +753,6 @@ body {
       <div class="card">
         <div class="card-title">📊 近7天时间分布</div>
         <div id="time-dist-chart"></div>
-      </div>
-    </div>
-
-    <!-- ==================== TIMER TAB (计时器) ==================== -->
-    <div id="tab-timer" class="tab-content">
-      <div class="card">
-        <div class="card-title">⏲️ 专注计时器</div>
-        <div class="timer-container">
-          <div class="timer-mode-select">
-            <button class="timer-mode-btn active" onclick="setTimerMode('pomodoro', this)">🍅 番茄钟</button>
-            <button class="timer-mode-btn" onclick="setTimerMode('countup', this)">⬆️ 正计时</button>
-            <button class="timer-mode-btn" onclick="setTimerMode('countdown', this)">⬇️ 倒计时</button>
-          </div>
-
-          <div class="timer-presets" id="timer-presets">
-            <button class="timer-preset" onclick="setTimerPreset(25)">25分钟</button>
-            <button class="timer-preset" onclick="setTimerPreset(45)">45分钟</button>
-            <button class="timer-preset" onclick="setTimerPreset(60)">60分钟</button>
-            <button class="timer-preset" onclick="setTimerPreset(90)">90分钟</button>
-            <button class="timer-preset" onclick="setTimerPreset(120)">120分钟</button>
-          </div>
-
-          <div class="timer-display" id="timer-display">25:00</div>
-
-          <div class="timer-sessions" id="timer-sessions"></div>
-
-          <div class="timer-subject-select">
-            <select id="timer-subject" style="width:200px;">
-              <option value="xingce-li">行测-理（数资）</option>
-              <option value="xingce-wen">行测-文（言语常识判断）</option>
-              <option value="shenlun">申论</option>
-              <option value="moka">模考/套卷</option>
-              <option value="qita">其他</option>
-            </select>
-          </div>
-
-          <div class="timer-actions">
-            <button class="timer-btn reset" onclick="resetTimer()">↺</button>
-            <button class="timer-btn start" id="timer-start-btn" onclick="toggleTimer()">▶</button>
-          </div>
-
-          <div style="margin-top:12px;">
-            <button class="btn btn-primary" id="timer-end-btn" onclick="endCountupAndSave()" style="display:none;padding:10px 24px;font-size:0.88rem;">✅ 结束计时并打卡</button>
-          </div>
-
-          <div style="margin-top:16px;font-size:0.78rem;color:var(--text-secondary);">
-            💡 锁屏/后台也会准确计时，正计时需手动结束打卡
-          </div>
-        </div>
-      </div>
-
-      <!-- Today's Timer Sessions -->
-      <div class="card">
-        <div class="card-title">📋 今日计时记录</div>
-        <div id="timer-session-list"></div>
       </div>
     </div>
   </div>
@@ -1113,7 +999,6 @@ function refreshAll() {
   renderLedgerPage();
   renderReadingPage();
   renderHealthPage();
-  renderTimerPage();
   document.getElementById('log-date').value = getTodayStr();
 }
 
@@ -1375,7 +1260,7 @@ function deleteLog(filteredIndex, date) {
 // ==================== ADD LOG (with reward) ====================
 function addLog() {
   const date = document.getElementById('log-date').value;
-  const hours = parseFloat(document.getElementById('log-hours').value);
+  const minutes = parseFloat(document.getElementById('log-hours').value);
   const subject = document.getElementById('log-subject').value;
   const focus = parseInt(document.getElementById('log-focus').value);
   const note = document.getElementById('log-note').value.trim();
@@ -1383,16 +1268,17 @@ function addLog() {
   const scoreType = document.getElementById('log-score-type').value;
 
   if (!date) { showToast('请选择日期'); return; }
-  if (!hours || hours <= 0) { showToast('请填写学习时长'); return; }
-  if (hours > 16) { showToast('学习时长不能超过16小时'); return; }
+  if (!minutes || minutes <= 0) { showToast('请填写学习时长'); return; }
+  if (minutes > 960) { showToast('学习时长不能超过16小时（960分钟）'); return; }
 
+  const hours = parseFloat((minutes / 60).toFixed(1));
   const logs = getLogs();
   logs.push({ date, hours, subject, focus, note, score: score ? parseFloat(score) : null, scoreType: score ? scoreType : null, createdAt: new Date().toISOString() });
   saveLogs(logs);
 
   // Auto reward
   let reward = calculateReward(hours, focus, subject);
-  addFundEntry(reward, 'study', `学习${hours}h ${subject} · 专注${focus}星`);
+  addFundEntry(reward, 'study', `学习${minutes}分钟(${hours}h) ${subject} · 专注${focus}星`);
   let rewardMsg = `+¥${reward} 西藏基金`;
 
   // Check streak bonus
@@ -1785,12 +1671,6 @@ function renderHealthPage() {
   renderTimeDistChart();
 }
 
-function renderTimerPage() {
-  updateTimerDisplay();
-  renderTimerSessions();
-  renderTimerSessionList();
-}
-
 function renderWeightChart() {
   const weights = getWeights().sort((a,b) => a.date.localeCompare(b.date));
   const container = document.getElementById('weight-chart');
@@ -1982,7 +1862,10 @@ function recordWeight() {
 }
 
 function addTimeBlock() {
-  const slot = document.getElementById('time-slot').value;
+  const timeStart = document.getElementById('time-start').value;
+  const timeEnd = document.getElementById('time-end').value;
+  if (!timeStart || !timeEnd) { showToast('请选择开始和结束时间'); return; }
+  const slot = timeStart + '-' + timeEnd;
   const activity = document.getElementById('time-activity').value;
   const note = document.getElementById('time-note').value.trim();
   const date = getTodayStr();
@@ -2001,265 +1884,6 @@ function deleteTimeBlock(createdAt) {
   saveTimeBlocks(blocks.filter(b => b.createdAt !== createdAt));
   refreshAll();
   showToast('已删除');
-}
-
-// ==================== TIMER ====================
-let timerInterval = null;
-let timerBaseSeconds = 0;   // seconds at the moment timer started
-let timerStartTs = null;    // Date.now() when timer started
-let timerRunning = false;
-let timerMode = 'pomodoro'; // pomodoro | countup | countdown
-let timerPomodoroCount = 0;
-const POMODORO_WORK = 25 * 60;
-const POMODORO_BREAK = 5 * 60;
-let timerIsBreak = false;
-
-function getTimerElapsed() {
-  if (!timerRunning || !timerStartTs) return timerBaseSeconds;
-  const elapsed = Math.floor((Date.now() - timerStartTs) / 1000);
-  if (timerMode === 'countup') return timerBaseSeconds + elapsed;
-  return timerBaseSeconds - elapsed;
-}
-
-function setTimerMode(mode, btn) {
-  timerMode = mode;
-  document.querySelectorAll('.timer-mode-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  resetTimer();
-}
-
-function setTimerPreset(minutes) {
-  timerMode = 'countdown';
-  document.querySelectorAll('.timer-mode-btn').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('.timer-mode-btn')[2].classList.add('active');
-  timerBaseSeconds = minutes * 60;
-  timerStartTs = null;
-  updateTimerDisplay();
-}
-
-function updateTimerDisplay() {
-  const secs = timerRunning ? getTimerElapsed() : timerBaseSeconds;
-  const displaySecs = timerMode === 'countup' ? Math.max(0, secs) : Math.max(0, timerMode === 'countdown' ? secs : timerBaseSeconds);
-  const mins = Math.floor(displaySecs / 60);
-  const remSecs = displaySecs % 60;
-  const display = document.getElementById('timer-display');
-  display.textContent = String(mins).padStart(2,'0') + ':' + String(remSecs).padStart(2,'0');
-  display.className = 'timer-display' + (timerRunning ? ' running' : '');
-
-  const btn = document.getElementById('timer-start-btn');
-  btn.textContent = timerRunning ? '⏸' : '▶';
-  btn.className = 'timer-btn ' + (timerRunning ? 'pause' : 'start');
-
-  // Show "end & save" button for countup when running
-  const endBtn = document.getElementById('timer-end-btn');
-  if (endBtn) {
-    endBtn.style.display = (timerRunning && timerMode === 'countup' && getTimerElapsed() >= 60) ? 'inline-flex' : 'none';
-  }
-}
-
-function toggleTimer() {
-  if (timerRunning) {
-    pauseTimer();
-  } else {
-    startTimer();
-  }
-}
-
-function startTimer() {
-  if (timerRunning) return;
-  if (timerMode === 'countdown' && timerBaseSeconds <= 0) {
-    timerBaseSeconds = POMODORO_WORK;
-  }
-  timerStartTs = Date.now();
-  timerRunning = true;
-  updateTimerDisplay();
-  renderTimerSessions();
-
-  // Use requestAnimationFrame loop for smooth updates + timestamp accuracy
-  function tick() {
-    if (!timerRunning) return;
-    const current = getTimerElapsed();
-    // For countdown/pomodoro: check if time's up
-    if (timerMode !== 'countup' && current <= 0) {
-      timerBaseSeconds = 0;
-      timerRunning = false;
-      timerStartTs = null;
-      timerComplete();
-      return;
-    }
-    updateTimerDisplay();
-    timerInterval = requestAnimationFrame(tick);
-  }
-  timerInterval = requestAnimationFrame(tick);
-}
-
-function pauseTimer() {
-  if (!timerRunning) return;
-  timerBaseSeconds = getTimerElapsed();
-  timerRunning = false;
-  timerStartTs = null;
-  if (timerInterval) { cancelAnimationFrame(timerInterval); timerInterval = null; }
-  updateTimerDisplay();
-  renderTimerSessions();
-}
-
-function resetTimer() {
-  timerRunning = false;
-  timerStartTs = null;
-  if (timerInterval) { cancelAnimationFrame(timerInterval); timerInterval = null; }
-  if (timerMode === 'pomodoro') timerBaseSeconds = POMODORO_WORK;
-  else if (timerMode === 'countdown') timerBaseSeconds = POMODORO_WORK;
-  else timerBaseSeconds = 0;
-  timerIsBreak = false;
-  timerPomodoroCount = 0;
-  updateTimerDisplay();
-  renderTimerSessions();
-  renderTimerSessionList();
-}
-
-function endCountupAndSave() {
-  if (!timerRunning || timerMode !== 'countup') return;
-  timerBaseSeconds = getTimerElapsed();
-  timerRunning = false;
-  timerStartTs = null;
-  if (timerInterval) { cancelAnimationFrame(timerInterval); timerInterval = null; }
-
-  const totalSecs = timerBaseSeconds;
-  if (totalSecs < 60) {
-    showToast('计时不足1分钟，不记录');
-    timerBaseSeconds = 0;
-    updateTimerDisplay();
-    return;
-  }
-
-  const hours = parseFloat((totalSecs / 3600).toFixed(1));
-  const subject = document.getElementById('timer-subject').value;
-  const logs = getLogs();
-  logs.push({
-    date: getTodayStr(),
-    hours: hours,
-    subject: subject,
-    focus: 4,
-    note: `⏲️ 正计时 · ${Math.floor(totalSecs/60)}分钟`,
-    score: null, scoreType: null,
-    createdAt: new Date().toISOString(),
-  });
-  saveLogs(logs);
-  const reward = calculateReward(hours, 4, subject);
-  addFundEntry(reward, 'study', `⏲️ 正计时 ${hours}h`);
-  timerBaseSeconds = 0;
-  refreshAll();
-  updateTimerDisplay();
-  showToast(`⏲️ 计时结束！${Math.floor(totalSecs/60)}分钟 · +¥${reward} 基金`);
-}
-
-function timerComplete() {
-  timerRunning = false;
-  timerStartTs = null;
-  if (timerInterval) { cancelAnimationFrame(timerInterval); timerInterval = null; }
-
-  if (timerMode === 'pomodoro') {
-    timerPomodoroCount++;
-    if (!timerIsBreak) {
-      const subject = document.getElementById('timer-subject').value;
-      const logs = getLogs();
-      logs.push({
-        date: getTodayStr(),
-        hours: parseFloat((POMODORO_WORK / 3600).toFixed(1)),
-        subject: subject, focus: 4,
-        note: `🍅 番茄钟 #${timerPomodoroCount} · ${POMODORO_WORK/60}分钟专注`,
-        score: null, scoreType: null,
-        createdAt: new Date().toISOString(),
-      });
-      saveLogs(logs);
-      const reward = calculateReward(parseFloat((POMODORO_WORK / 3600).toFixed(1)), 4, subject);
-      addFundEntry(reward, 'study', `🍅 番茄钟 ${POMODORO_WORK/60}分钟`);
-      refreshAll();
-      timerIsBreak = true;
-      timerBaseSeconds = POMODORO_BREAK;
-      updateTimerDisplay();
-      renderTimerSessions();
-      showToast(`🍅 完成！+¥${reward} 基金 | 休息5分钟~`);
-      return;
-    } else {
-      timerIsBreak = false;
-      timerBaseSeconds = POMODORO_WORK;
-      updateTimerDisplay();
-      renderTimerSessions();
-      showToast('☕ 休息结束，开始新的番茄钟！');
-      return;
-    }
-  }
-
-  // Countdown completed
-  if (timerMode === 'countdown') {
-    const subject = document.getElementById('timer-subject').value;
-    const totalSecs = POMODORO_WORK;
-    const hours = parseFloat((totalSecs / 3600).toFixed(1));
-    const logs = getLogs();
-    logs.push({
-      date: getTodayStr(), hours, subject, focus: 4,
-      note: `⏲️ 倒计时完成 · ${totalSecs/60}分钟`,
-      score: null, scoreType: null,
-      createdAt: new Date().toISOString(),
-    });
-    saveLogs(logs);
-    const reward = calculateReward(hours, 4, subject);
-    addFundEntry(reward, 'study', `⏲️ 倒计时 ${hours}h`);
-    refreshAll();
-    timerBaseSeconds = 0;
-    updateTimerDisplay();
-    showToast(`⏲️ 计时完成！+¥${reward} 基金`);
-  }
-}
-
-// Handle visibility change - correct time when page becomes visible again
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && timerRunning) {
-    // Page just became visible, update display with accurate timestamp-based time
-    updateTimerDisplay();
-    // For countdown/pomodoro, check if time expired while hidden
-    if (timerMode !== 'countup' && getTimerElapsed() <= 0) {
-      timerBaseSeconds = 0;
-      timerRunning = false;
-      timerStartTs = null;
-      if (timerInterval) { cancelAnimationFrame(timerInterval); timerInterval = null; }
-      timerComplete();
-    }
-  }
-});
-
-function renderTimerSessions() {
-  const container = document.getElementById('timer-sessions');
-  if (timerMode === 'pomodoro') {
-    let html = '';
-    for (let i = 0; i < Math.max(timerPomodoroCount + (timerRunning && !timerIsBreak ? 1 : 0), 4); i++) {
-      html += `<span class="timer-session-dot${i < timerPomodoroCount ? ' done' : ''}"></span>`;
-    }
-    container.innerHTML = html;
-  } else {
-    container.innerHTML = '';
-  }
-}
-
-function renderTimerSessionList() {
-  const todayStr = getTodayStr();
-  const logs = getLogs().filter(l => l.date === todayStr && l.note && (l.note.includes('🍅') || l.note.includes('⏲️')));
-  const container = document.getElementById('timer-session-list');
-  if (logs.length === 0) {
-    container.innerHTML = '<div class="empty-state" style="padding:20px;"><p>今天还没有计时记录</p></div>';
-    return;
-  }
-  const totalMin = logs.reduce((s, l) => s + l.hours * 60, 0);
-  let html = `<div style="font-size:0.85rem;margin-bottom:12px;font-weight:600;">共 ${logs.length} 次计时 · 累计 ${Math.floor(totalMin/60)}h${Math.round(totalMin%60)}min</div>`;
-  logs.forEach(l => {
-    html += `<div class="time-block">
-      <span class="time-tag study">⏲️</span>
-      <span class="time-activity">${l.note}</span>
-      <span style="font-weight:700;color:var(--primary);">${l.hours}h</span>
-    </div>`;
-  });
-  container.innerHTML = html;
 }
 
 function exportAllData() {
@@ -2314,7 +1938,7 @@ function importAllData() {
 function switchTab(name) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-  const tabMap = { dashboard: 0, log: 1, history: 2, fund: 3, ledger: 4, reading: 5, health: 6, timer: 7 };
+  const tabMap = { dashboard: 0, log: 1, history: 2, fund: 3, ledger: 4, reading: 5, health: 6 };
   document.querySelectorAll('.tab')[tabMap[name] || 0].classList.add('active');
   document.getElementById('tab-' + name).classList.add('active');
   if (name === 'history') renderHistory();
@@ -2322,7 +1946,6 @@ function switchTab(name) {
   if (name === 'ledger') renderLedgerPage();
   if (name === 'reading') renderReadingPage();
   if (name === 'health') renderHealthPage();
-  if (name === 'timer') renderTimerPage();
 }
 
 // ==================== UTILS ====================
