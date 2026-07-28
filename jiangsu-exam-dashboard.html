@@ -971,6 +971,25 @@ body {
 
 <script>
 // ==================== DATA STORES ====================
+const VERSION_KEY = 'js_exam_version';
+const CURRENT_VERSION = 2; // v2: clean start, no demo data
+
+// Clear old demo data on version change
+function migrateData() {
+  const savedVersion = parseInt(localStorage.getItem(VERSION_KEY)) || 0;
+  if (savedVersion < CURRENT_VERSION) {
+    // Clear all old data
+    localStorage.removeItem('js_exam_logs');
+    localStorage.removeItem('js_exam_fund');
+    localStorage.removeItem('js_exam_ledger');
+    localStorage.removeItem('js_exam_books');
+    localStorage.removeItem('js_exam_reading');
+    localStorage.removeItem('js_exam_weight');
+    localStorage.removeItem('js_exam_timeblocks');
+    localStorage.setItem(VERSION_KEY, CURRENT_VERSION.toString());
+  }
+}
+
 const STORAGE_KEY = 'js_exam_logs';
 const TARGET_KEY = 'js_exam_target';
 const FUND_KEY = 'js_exam_fund';
@@ -2254,113 +2273,12 @@ function showToast(msg) {
 
 // ==================== DEMO DATA ====================
 function loadDemoData() {
-  if (getLogs().length > 0) return;
-
-  const today = new Date();
-  const demos = [];
-  const subjs = ['xingce-li', 'xingce-wen', 'shenlun', 'moka', 'qita'];
-  const notes = [
-    '攻克数字推理5道典型题，掌握等差数列和等比数列技巧',
-    '完成言语理解30题，正确率72%，主旨题仍有薄弱',
-    '练习申论归纳概括题2道，学习了分类整理法',
-    '全真模考行测，用时118分钟，资料分析超时5分钟',
-    '背诵时政热点10条，积累申论规范表达20个',
-    '判断推理专项训练25题，逻辑判断正确率80%',
-    '申论应用文练习1篇，重点训练倡议书格式',
-    '资料分析速算技巧练习，掌握截位直除和特征数字法',
-    '图形推理专项15题，江苏特色拼接题仍需加强',
-    '完成套卷练习，行测68分，数量关系正确率偏低',
-  ];
-
-  for (let i = 20; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(d.getDate() - i);
-    if (d.getDay() === 0 && i > 2) continue;
-    const ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-    const count = Math.random() > 0.5 ? 2 : 1;
-    for (let j = 0; j < count; j++) {
-      demos.push({
-        date: ds,
-        hours: parseFloat((1.5 + Math.random() * 3.5).toFixed(1)),
-        subject: subjs[Math.floor(Math.random() * subjs.length)],
-        focus: Math.floor(Math.random() * 3) + 3,
-        note: notes[Math.floor(Math.random() * notes.length)],
-        score: Math.random() > 0.7 ? parseFloat((60 + Math.random() * 20).toFixed(1)) : null,
-        scoreType: Math.random() > 0.7 ? (Math.random() > 0.5 ? 'xingce' : 'shenlun') : null,
-        createdAt: new Date().toISOString(),
-      });
-    }
-  }
-  saveLogs(demos);
-  saveTarget({ category: 'A', region: 'sunan', dailyHours: 8, xingce: 75, shenlun: 70 });
-
-  // Demo fund data
-  const fundDemos = [];
-  let fundDate = new Date(today);
-  for (let i = 20; i >= 0; i--) {
-    fundDate = new Date(today); fundDate.setDate(fundDate.getDate() - i);
-    const ds = fundDate.getFullYear() + '-' + String(fundDate.getMonth()+1).padStart(2,'0') + '-' + String(fundDate.getDate()).padStart(2,'0');
-    fundDemos.push({ date: ds, amount: Math.floor(Math.random() * 60) + 20, source: 'study', note: '学习奖励', createdAt: new Date().toISOString() });
-  }
-  fundDemos.push({ date: getTodayStr(), amount: 200, source: 'deposit', note: '省下的外卖钱', createdAt: new Date().toISOString() });
-  saveFundEntries(fundDemos);
-  saveFundGoal(30000);
-
-  // Demo ledger data
-  const ledgerDemos = [];
-  const expenseNotes = ['午餐外卖', '地铁充值', '买了本行测题库', '咖啡', '打印资料', '话费', '视频会员', '零食', '日用品', '公交卡'];
-  for (let i = 15; i >= 0; i--) {
-    const d = new Date(today); d.setDate(d.getDate() - i);
-    const ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-    ledgerDemos.push({ date: ds, type: 'expense', amount: parseFloat((5 + Math.random() * 45).toFixed(1)), category: EXPENSE_CATEGORIES[Math.floor(Math.random() * EXPENSE_CATEGORIES.length)], note: expenseNotes[Math.floor(Math.random() * expenseNotes.length)], createdAt: new Date().toISOString() });
-  }
-  ledgerDemos.push({ date: getTodayStr(), type: 'income', amount: 200, category: '🧧 红包/零花钱', note: '爸妈给的零花钱', createdAt: new Date().toISOString() });
-  saveLedgerEntries(ledgerDemos);
-
-  // Demo reading data
-  const readingDemos = [
-    { id: 'book_demo_1', title: '申论范文100篇', author: '粉笔公考', totalPages: 380, category: '备考', currentPage: 156, status: 'reading', createdAt: new Date().toISOString() },
-    { id: 'book_demo_2', title: '行测思维导图', author: '华图教育', totalPages: 420, category: '备考', currentPage: 210, status: 'reading', createdAt: new Date().toISOString() },
-    { id: 'book_demo_3', title: '平凡的世界', author: '路遥', totalPages: 1100, category: '文学', currentPage: 320, status: 'reading', createdAt: new Date().toISOString() },
-    { id: 'book_demo_4', title: '江苏省考历年真题解析', author: '中公教育', totalPages: 280, category: '备考', currentPage: 280, status: 'done', createdAt: new Date().toISOString() },
-  ];
-  saveBooks(readingDemos);
-
-  const readingLogDemos = [];
-  for (let i = 15; i >= 0; i--) {
-    const d = new Date(); d.setDate(d.getDate() - i);
-    const ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-    readingLogDemos.push({ bookId: 'book_demo_1', date: ds, pages: Math.floor(Math.random() * 20) + 5, note: '', createdAt: new Date().toISOString() });
-    readingLogDemos.push({ bookId: 'book_demo_3', date: ds, pages: Math.floor(Math.random() * 15) + 3, note: '', createdAt: new Date().toISOString() });
-  }
-  saveReadingLogs(readingLogDemos);
-
-  // Demo weight data
-  const weightDemos = [];
-  for (let i = 20; i >= 0; i--) {
-    const d = new Date(); d.setDate(d.getDate() - i);
-    const ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-    weightDemos.push({ date: ds, weight: parseFloat((67 + Math.sin(i * 0.3) * 1.5 + (Math.random() - 0.5) * 0.8).toFixed(1)), createdAt: new Date().toISOString() });
-  }
-  saveWeights(weightDemos);
-
-  // Demo time blocks
-  const timeDemos = [];
-  const slots = ['07:00-08:00','08:00-09:00','12:00-13:00','13:00-14:00','18:00-19:00','19:00-20:00','22:00-23:00'];
-  const activities = ['rest','study','eat','rest','eat','exercise','rest'];
-  const tnotes = ['起床洗漱','晨读背诵','午餐','午休','晚餐','跑步3km','准备睡觉'];
-  for (let i = 5; i >= 0; i--) {
-    const d = new Date(); d.setDate(d.getDate() - i);
-    const ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-    slots.forEach((slot, j) => {
-      timeDemos.push({ date: ds, slot, activity: activities[j], note: tnotes[j], createdAt: new Date().toISOString() });
-    });
-  }
-  saveTimeBlocks(timeDemos);
+  // 从零开始，不加载任何示例数据
 }
 
 // ==================== INIT ====================
 window.addEventListener('DOMContentLoaded', () => {
+  migrateData();
   loadDemoData();
   document.getElementById('log-date').value = getTodayStr();
   document.getElementById('ledger-date').value = getTodayStr();
