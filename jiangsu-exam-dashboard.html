@@ -258,18 +258,6 @@ body {
 .milestone .milestone-icon { font-size: 1.3rem; }
 .milestone .milestone-amount { font-weight: 700; color: var(--text); }
 
-/* Ledger Summary */
-.ledger-summary { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-.ledger-box { text-align: center; padding: 14px 8px; border-radius: var(--radius-sm); }
-.ledger-box.income { background: #ECFDF5; }
-.ledger-box.expense { background: #FEF2F2; }
-.ledger-box.balance { background: var(--primary-light); }
-.ledger-box .box-val { font-size: 1.3rem; font-weight: 700; }
-.ledger-box .box-lbl { font-size: 0.72rem; color: var(--text-secondary); margin-top: 2px; }
-.ledger-box.income .box-val { color: #059669; }
-.ledger-box.expense .box-val { color: #DC2626; }
-.ledger-box.balance .box-val { color: var(--primary); }
-
 /* Toast */
 .toast {
   position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
@@ -285,12 +273,11 @@ body {
 /* Responsive */
 @media (max-width: 768px) {
   .header-inner { flex-direction: column; align-items: flex-start; }
-  .quick-log-form, .ledger-form { grid-template-columns: 1fr; }
+  .quick-log-form { grid-template-columns: 1fr; }
   .week-grid { grid-template-columns: repeat(7, 1fr); font-size: 0.7rem; }
   .target-form { grid-template-columns: 1fr; }
   .header-stats { gap: 8px; }
   .header-stat { padding: 6px 12px; }
-  .ledger-summary { grid-template-columns: 1fr 1fr 1fr; font-size: 0.78rem; }
   .main { padding: 16px; }
 }
 
@@ -409,7 +396,6 @@ body {
       <button class="tab" onclick="switchTab('log')">📝 每日打卡</button>
       <button class="tab" onclick="switchTab('history')">📋 历史记录</button>
       <button class="tab" onclick="switchTab('fund')">🏔️ 西藏基金</button>
-      <button class="tab" onclick="switchTab('ledger')">💰 日常账本</button>
       <button class="tab" onclick="switchTab('reading')">📖 阅读书单</button>
       <button class="tab" onclick="switchTab('health')">⏱️ 时间&体重</button>
     </div>
@@ -579,71 +565,6 @@ body {
         <div id="fund-history"></div>
       </div>
     </div>
-
-    <!-- ==================== LEDGER TAB (日常账本) ==================== -->
-    <div id="tab-ledger" class="tab-content">
-      <!-- Monthly Summary -->
-      <div class="card">
-        <div class="card-title">📊 本月收支概览</div>
-        <div class="ledger-summary" id="ledger-summary">
-          <div class="ledger-box income"><div class="box-val">¥0</div><div class="box-lbl">本月收入</div></div>
-          <div class="ledger-box expense"><div class="box-val">¥0</div><div class="box-lbl">���月支出</div></div>
-          <div class="ledger-box balance"><div class="box-val">¥0</div><div class="box-lbl">本月结余</div></div>
-        </div>
-      </div>
-
-      <!-- Add Ledger Entry -->
-      <div class="card">
-        <div class="card-title">✏️ 记一笔</div>
-        <div class="quick-log-form" id="ledger-entry-form">
-          <div class="form-group">
-            <label>日期</label>
-            <input type="date" id="ledger-date">
-          </div>
-          <div class="form-group">
-            <label>类型</label>
-            <select id="ledger-type" onchange="onLedgerTypeChange()">
-              <option value="expense">💸 支出</option>
-              <option value="income">💰 收入</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>金额（元）</label>
-            <input type="number" id="ledger-amount" min="0.01" step="0.01" placeholder="如 35.5">
-          </div>
-          <div class="form-group">
-            <label>分类</label>
-            <select id="ledger-category">
-            </select>
-          </div>
-          <div class="form-group full">
-            <label>备注（可选）</label>
-            <input type="text" id="ledger-note" placeholder="买了什么/收入来源">
-          </div>
-          <div class="form-group full">
-            <button class="btn btn-primary" onclick="addLedgerEntry()" style="width:100%;padding:12px;">📌 记录</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Expense Category Breakdown -->
-      <div class="card">
-        <div class="card-title">🍕 本月支出分类</div>
-        <div id="expense-breakdown"></div>
-      </div>
-
-      <!-- Ledger History -->
-      <div class="card">
-        <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <span>📋 账本记录</span>
-          <select id="ledger-filter-month" onchange="renderLedgerHistory()" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border);font-size:0.82rem;">
-            <option value="all">全部</option>
-          </select>
-        </div>
-        <div id="ledger-history-list"></div>
-      </div>
-    </div>
-
     <!-- ==================== READING TAB (阅读书单) ==================== -->
     <div id="tab-reading" class="tab-content">
       <!-- Reading Stats -->
@@ -850,7 +771,7 @@ body {
 <div class="modal-overlay" id="import-modal" style="display:none;">
   <div class="modal">
     <h3 style="margin-bottom:16px;">📤 导入全部数据</h3>
-    <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:12px;">粘贴之前导出的 JSON 数据即可恢复所有记录（学习+基金+账本）</p>
+    <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:12px;">粘贴之前导出的 JSON 数据即可恢复所有记录</p>
     <textarea id="import-data" style="width:100%;height:200px;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:0.82rem;font-family:monospace;" placeholder="粘贴 JSON 数据..."></textarea>
     <div style="display:flex;gap:10px;margin-top:16px;justify-content:flex-end;">
       <button class="btn btn-outline" onclick="document.getElementById('import-modal').style.display='none'">取消</button>
@@ -884,7 +805,6 @@ const STORAGE_KEY = 'js_exam_logs';
 const TARGET_KEY = 'js_exam_target';
 const FUND_KEY = 'js_exam_fund';
 const FUND_GOAL_KEY = 'js_exam_fund_goal';
-const LEDGER_KEY = 'js_exam_ledger';
 const BOOKS_KEY = 'js_exam_books';
 const READING_KEY = 'js_exam_reading';
 const WEIGHT_KEY = 'js_exam_weight';
@@ -906,9 +826,6 @@ function saveFundEntries(entries) { localStorage.setItem(FUND_KEY, JSON.stringif
 
 function getFundGoal() { try { return parseInt(localStorage.getItem(FUND_GOAL_KEY)) || 30000; } catch(e) { return 30000; } }
 function saveFundGoal(v) { localStorage.setItem(FUND_GOAL_KEY, v.toString()); }
-
-function getLedgerEntries() { try { return JSON.parse(localStorage.getItem(LEDGER_KEY) || '[]'); } catch(e) { return []; } }
-function saveLedgerEntries(entries) { localStorage.setItem(LEDGER_KEY, JSON.stringify(entries)); }
 
 function getBooks() { try { return JSON.parse(localStorage.getItem(BOOKS_KEY) || '[]'); } catch(e) { return []; } }
 function saveBooks(books) { localStorage.setItem(BOOKS_KEY, JSON.stringify(books)); }
@@ -996,7 +913,6 @@ function refreshAll() {
   renderHistory();
   updateTargetDisplay();
   renderFundPage();
-  renderLedgerPage();
   renderReadingPage();
   renderHealthPage();
   document.getElementById('log-date').value = getTodayStr();
@@ -1404,117 +1320,6 @@ function saveFundGoal() {
   showToast('基金目标已更新');
 }
 
-// ==================== LEDGER PAGE ====================
-const EXPENSE_CATEGORIES = ['🍔 餐饮', '🚌 交通', '🛒 购物', '🏠 房租/水电', '📱 通讯', '🎬 娱乐', '📚 学习', '💊 医疗', '💳 其他'];
-const INCOME_CATEGORIES = ['💼 工资', '🧧 红包/零花钱', '💰 兼职', '📦 退款', '💳 其他收入'];
-
-function onLedgerTypeChange() {
-  const type = document.getElementById('ledger-type').value;
-  const sel = document.getElementById('ledger-category');
-  const cats = type === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
-  sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
-}
-
-function addLedgerEntry() {
-  const date = document.getElementById('ledger-date').value;
-  const type = document.getElementById('ledger-type').value;
-  const amount = parseFloat(document.getElementById('ledger-amount').value);
-  const category = document.getElementById('ledger-category').value;
-  const note = document.getElementById('ledger-note').value.trim();
-
-  if (!date) { showToast('请选择日期'); return; }
-  if (!amount || amount <= 0) { showToast('请填写金额'); return; }
-
-  const entries = getLedgerEntries();
-  entries.push({ date, type, amount, category, note, createdAt: new Date().toISOString() });
-  saveLedgerEntries(entries);
-
-  document.getElementById('ledger-amount').value = '';
-  document.getElementById('ledger-note').value = '';
-  refreshAll();
-  showToast('📌 已记账');
-}
-
-function renderLedgerPage() {
-  const entries = getLedgerEntries();
-  const thisMonth = getMonthStr(new Date());
-
-  // Monthly summary
-  const monthEntries = entries.filter(e => e.date.startsWith(thisMonth));
-  const income = monthEntries.filter(e => e.type === 'income').reduce((s, e) => s + e.amount, 0);
-  const expense = monthEntries.filter(e => e.type === 'expense').reduce((s, e) => s + e.amount, 0);
-  const balance = income - expense;
-
-  document.querySelector('#ledger-summary .income .box-val').textContent = '¥' + income.toLocaleString();
-  document.querySelector('#ledger-summary .expense .box-val').textContent = '¥' + expense.toLocaleString();
-  document.querySelector('#ledger-summary .balance .box-val').textContent = '¥' + balance.toLocaleString();
-
-  // Expense breakdown
-  const expenseByCat = {};
-  monthEntries.filter(e => e.type === 'expense').forEach(e => {
-    expenseByCat[e.category] = (expenseByCat[e.category] || 0) + e.amount;
-  });
-  const totalExpense = Object.values(expenseByCat).reduce((a,b) => a+b, 0);
-  const colors = ['#ef4444','#f97316','#f59e0b','#eab308','#84cc16','#22c55e','#06b6d4','#3b82f6','#8b5cf6'];
-  if (totalExpense === 0) {
-    document.getElementById('expense-breakdown').innerHTML = '<div class="empty-state" style="padding:24px;"><p>本月暂无支出记录</p></div>';
-  } else {
-    let ehtml = '';
-    let ci = 0;
-    for (const [cat, amt] of Object.entries(expenseByCat).sort((a,b) => b[1]-a[1])) {
-      const pct = ((amt / totalExpense) * 100).toFixed(1);
-      ehtml += `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-        <div style="width:80px;font-size:0.8rem;text-align:right;flex-shrink:0;">${cat}</div>
-        <div style="flex:1;background:#e2e8f0;border-radius:4px;height:18px;overflow:hidden;">
-          <div style="width:${pct}%;height:100%;background:${colors[ci%colors.length]};border-radius:4px;display:flex;align-items:center;padding-left:6px;font-size:0.68rem;color:white;font-weight:600;">¥${amt.toFixed(0)}</div>
-        </div>
-        <div style="width:40px;font-size:0.75rem;color:var(--text-secondary);text-align:right;">${pct}%</div></div>`;
-      ci++;
-    }
-    document.getElementById('expense-breakdown').innerHTML = ehtml;
-  }
-
-  // Populate month filter
-  const months = [...new Set(entries.map(e => e.date.substring(0,7)))].sort().reverse();
-  const filterSel = document.getElementById('ledger-filter-month');
-  const currentFilter = filterSel.value;
-  filterSel.innerHTML = '<option value="all">全部</option>' + months.map(m => `<option value="${m}" ${m === currentFilter ? 'selected' : ''}>${m}</option>`).join('');
-
-  // Ledger history
-  renderLedgerHistory();
-}
-
-function renderLedgerHistory() {
-  const entries = getLedgerEntries();
-  const filter = document.getElementById('ledger-filter-month').value;
-  let filtered = entries.sort((a,b) => b.date.localeCompare(a.date));
-  if (filter !== 'all') filtered = filtered.filter(e => e.date.startsWith(filter));
-
-  if (filtered.length === 0) {
-    document.getElementById('ledger-history-list').innerHTML = '<div class="empty-state"><div class="emoji">📒</div><p>暂无账本记录</p></div>';
-    return;
-  }
-  let html = '';
-  filtered.forEach((e, i) => {
-    const isExpense = e.type === 'expense';
-    html += `<div class="log-item">
-      <div class="log-icon ${isExpense ? 'expense' : 'income'}">${isExpense ? '💸' : '💰'}</div>
-      <div class="log-info">
-        <div class="log-date">${e.date}</div>
-        <div class="log-desc" style="color:${isExpense ? 'var(--danger)' : '#059669'};">${isExpense ? '-' : '+'}¥${e.amount.toLocaleString()} · ${e.category}</div>
-        ${e.note ? `<div class="log-detail">${e.note}</div>` : ''}
-      </div>
-      <div class="log-actions"><button class="btn btn-outline btn-sm" onclick="deleteLedgerEntry(${i}, '${e.date}', '${e.createdAt}')">🗑️</button></div></div>`;
-  });
-  document.getElementById('ledger-history-list').innerHTML = html;
-}
-
-function deleteLedgerEntry(filteredIndex, date, createdAt) {
-  const entries = getLedgerEntries();
-  const realIndex = entries.findIndex(e => e.date === date && e.createdAt === createdAt);
-  if (realIndex >= 0) { entries.splice(realIndex, 1); saveLedgerEntries(entries); refreshAll(); showToast('已删除记录'); }
-}
-
 // ==================== READING PAGE ====================
 function renderReadingPage() {
   const books = getBooks();
@@ -1892,7 +1697,6 @@ function exportAllData() {
     target: getTarget(),
     fundEntries: getFundEntries(),
     fundGoal: getFundGoal(),
-    ledgerEntries: getLedgerEntries(),
     books: getBooks(),
     readingLogs: getReadingLogs(),
     weights: getWeights(),
@@ -1921,7 +1725,6 @@ function importAllData() {
     if (data.target) saveTarget(data.target);
     if (data.fundEntries) saveFundEntries(data.fundEntries);
     if (data.fundGoal) saveFundGoal(data.fundGoal);
-    if (data.ledgerEntries) saveLedgerEntries(data.ledgerEntries);
     if (data.books) saveBooks(data.books);
     if (data.readingLogs) saveReadingLogs(data.readingLogs);
     if (data.weights) saveWeights(data.weights);
@@ -1938,12 +1741,11 @@ function importAllData() {
 function switchTab(name) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-  const tabMap = { dashboard: 0, log: 1, history: 2, fund: 3, ledger: 4, reading: 5, health: 6 };
+  const tabMap = { dashboard: 0, log: 1, history: 2, fund: 3, reading: 4, health: 5 };
   document.querySelectorAll('.tab')[tabMap[name] || 0].classList.add('active');
   document.getElementById('tab-' + name).classList.add('active');
   if (name === 'history') renderHistory();
   if (name === 'fund') renderFundPage();
-  if (name === 'ledger') renderLedgerPage();
   if (name === 'reading') renderReadingPage();
   if (name === 'health') renderHealthPage();
 }
@@ -1969,10 +1771,8 @@ window.addEventListener('DOMContentLoaded', () => {
   migrateData();
   loadDemoData();
   document.getElementById('log-date').value = getTodayStr();
-  document.getElementById('ledger-date').value = getTodayStr();
   document.getElementById('weight-date').value = getTodayStr();
   document.getElementById('fund-goal').value = getFundGoal();
-  onLedgerTypeChange();
   updateTargetDisplay();
   refreshAll();
 });
