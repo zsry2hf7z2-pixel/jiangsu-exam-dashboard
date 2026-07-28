@@ -853,8 +853,12 @@ body {
             <button class="timer-btn start" id="timer-start-btn" onclick="toggleTimer()">▶</button>
           </div>
 
+          <div style="margin-top:12px;">
+            <button class="btn btn-primary" id="timer-end-btn" onclick="endCountupAndSave()" style="display:none;padding:10px 24px;font-size:0.88rem;">✅ 结束计时并打卡</button>
+          </div>
+
           <div style="margin-top:16px;font-size:0.78rem;color:var(--text-secondary);">
-            💡 计时结束后自动同步到打卡记录，专注学习攒基金！
+            💡 锁屏/后台也会准确计时，正计时需手动结束打卡
           </div>
         </div>
       </div>
@@ -2001,13 +2005,21 @@ function deleteTimeBlock(createdAt) {
 
 // ==================== TIMER ====================
 let timerInterval = null;
-let timerSeconds = 0;
+let timerBaseSeconds = 0;   // seconds at the moment timer started
+let timerStartTs = null;    // Date.now() when timer started
 let timerRunning = false;
 let timerMode = 'pomodoro'; // pomodoro | countup | countdown
 let timerPomodoroCount = 0;
 const POMODORO_WORK = 25 * 60;
 const POMODORO_BREAK = 5 * 60;
 let timerIsBreak = false;
+
+function getTimerElapsed() {
+  if (!timerRunning || !timerStartTs) return timerBaseSeconds;
+  const elapsed = Math.floor((Date.now() - timerStartTs) / 1000);
+  if (timerMode === 'countup') return timerBaseSeconds + elapsed;
+  return timerBaseSeconds - elapsed;
+}
 
 function setTimerMode(mode, btn) {
   timerMode = mode;
@@ -2020,26 +2032,29 @@ function setTimerPreset(minutes) {
   timerMode = 'countdown';
   document.querySelectorAll('.timer-mode-btn').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.timer-mode-btn')[2].classList.add('active');
-  timerSeconds = minutes * 60;
+  timerBaseSeconds = minutes * 60;
+  timerStartTs = null;
   updateTimerDisplay();
 }
 
 function updateTimerDisplay() {
-  const mins = Math.floor(Math.abs(timerSeconds) / 60);
-  const secs = Math.abs(timerSeconds) % 60;
-  const sign = timerMode === 'countup' && timerSeconds > 0 ? '' : '';
+  const secs = timerRunning ? getTimerElapsed() : timerBaseSeconds;
+  const displaySecs = timerMode === 'countup' ? Math.max(0, secs) : Math.max(0, timerMode === 'countdown' ? secs : timerBaseSeconds);
+  const mins = Math.floor(displaySecs / 60);
+  const remSecs = displaySecs % 60;
   const display = document.getElementById('timer-display');
-  if (timerMode === 'countup') {
-    display.textContent = sign + String(mins).padStart(2,'0') + ':' + String(secs).padStart(2,'0');
-  } else {
-    display.textContent = String(mins).padStart(2,'0') + ':' + String(secs).padStart(2,'0');
-  }
+  display.textContent = String(mins).padStart(2,'0') + ':' + String(remSecs).padStart(2,'0');
   display.className = 'timer-display' + (timerRunning ? ' running' : '');
 
-  // Update button
   const btn = document.getElementById('timer-start-btn');
   btn.textContent = timerRunning ? '⏸' : '▶';
   btn.className = 'timer-btn ' + (timerRunning ? 'pause' : 'start');
+
+  // Show "end & save" button for countup when running
+  const endBtn = document.getElementById('timer-end-btn');
+  if (endBtn) {
+    endBtn.style.display = (timerRunning && timerMode === 'countup' && getTimerElapsed() >= 60) ? 'inline-flex' : 'none';
+  }
 }
 
 function toggleTimer() {
@@ -2052,42 +2067,49 @@ function toggleTimer() {
 
 function startTimer() {
   if (timerRunning) return;
-  if (timerMode === 'countdown' && timerSeconds <= 0) {
-    // Default to 25 min
-    timerSeconds = POMODORO_WORK;
+  if (timerMode === 'countdown' && timerBaseSeconds <= 0) {
+    timerBaseSeconds = POMODORO_WORK;
   }
-  if (timerMode === 'countup') timerSeconds = timerSeconds || 0;
+  timerStartTs = Date.now();
   timerRunning = true;
   updateTimerDisplay();
   renderTimerSessions();
 
-  timerInterval = setInterval(() => {
-    if (timerMode === 'countup') {
-      timerSeconds++;
-    } else {
-      timerSeconds--;
+  // Use requestAnimationFrame loop for smooth updates + timestamp accuracy
+  function tick() {
+    if (!timerRunning) return;
+    const current = getTimerElapsed();
+    // For countdown/pomodoro: check if time's up
+    if (timerMode !== 'countup' && current <= 0) {
+      timerBaseSeconds = 0;
+      timerRunning = false;
+      timerStartTs = null;
+      timerComplete();
+      return;
     }
     updateTimerDisplay();
-
-    if (timerMode !== 'countup' && timerSeconds <= 0) {
-      timerComplete();
-    }
-  }, 1000);
+    timerInterval = requestAnimationFrame(tick);
+  }
+  timerInterval = requestAnimationFrame(tick);
 }
 
 function pauseTimer() {
+  if (!timerRunning) return;
+  timerBaseSeconds = getTimerElapsed();
   timerRunning = false;
-  clearInterval(timerInterval);
+  timerStartTs = null;
+  if (timerInterval) { cancelAnimationFrame(timerInterval); timerInterval = null; }
   updateTimerDisplay();
   renderTimerSessions();
 }
 
 function resetTimer() {
   timerRunning = false;
-  clearInterval(timerInterval);
-  if (timerMode === 'pomodoro') timerSeconds = POMODORO_WORK;
-  else if (timerMode === 'countdown') timerSeconds = POMODORO_WORK;
-  else timerSeconds = 0;
+  timerStartTs = null;
+  if (timerInterval) { cancelAnimationFrame(timerInterval); timerInterval = null; }
+  if (timerMode === 'pomodoro') timerBaseSeconds = POMODORO_WORK;
+  else if (timerMode === 'countdown') timerBaseSeconds = POMODORO_WORK;
+  else timerBaseSeconds = 0;
   timerIsBreak = false;
   timerPomodoroCount = 0;
   updateTimerDisplay();
@@ -2095,45 +2117,73 @@ function resetTimer() {
   renderTimerSessionList();
 }
 
-function timerComplete() {
-  clearInterval(timerInterval);
+function endCountupAndSave() {
+  if (!timerRunning || timerMode !== 'countup') return;
+  timerBaseSeconds = getTimerElapsed();
   timerRunning = false;
-  const hours = timerMode === 'pomodoro' ? (POMODORO_WORK / 3600) : ((timerMode === 'countdown' ? (POMODORO_WORK) : timerSeconds) / 3600);
-  const actualHours = Math.round((timerMode === 'countup' ? timerSeconds : (timerMode === 'pomodoro' ? POMODORO_WORK : 0)) / 3600 * 10) / 10 || 0.5;
+  timerStartTs = null;
+  if (timerInterval) { cancelAnimationFrame(timerInterval); timerInterval = null; }
+
+  const totalSecs = timerBaseSeconds;
+  if (totalSecs < 60) {
+    showToast('计时不足1分钟，不记录');
+    timerBaseSeconds = 0;
+    updateTimerDisplay();
+    return;
+  }
+
+  const hours = parseFloat((totalSecs / 3600).toFixed(1));
+  const subject = document.getElementById('timer-subject').value;
+  const logs = getLogs();
+  logs.push({
+    date: getTodayStr(),
+    hours: hours,
+    subject: subject,
+    focus: 4,
+    note: `⏲️ 正计时 · ${Math.floor(totalSecs/60)}分钟`,
+    score: null, scoreType: null,
+    createdAt: new Date().toISOString(),
+  });
+  saveLogs(logs);
+  const reward = calculateReward(hours, 4, subject);
+  addFundEntry(reward, 'study', `⏲️ 正计时 ${hours}h`);
+  timerBaseSeconds = 0;
+  refreshAll();
+  updateTimerDisplay();
+  showToast(`⏲️ 计时结束！${Math.floor(totalSecs/60)}分钟 · +¥${reward} 基金`);
+}
+
+function timerComplete() {
+  timerRunning = false;
+  timerStartTs = null;
+  if (timerInterval) { cancelAnimationFrame(timerInterval); timerInterval = null; }
 
   if (timerMode === 'pomodoro') {
     timerPomodoroCount++;
     if (!timerIsBreak) {
-      // Work session completed - auto log
       const subject = document.getElementById('timer-subject').value;
       const logs = getLogs();
       logs.push({
         date: getTodayStr(),
         hours: parseFloat((POMODORO_WORK / 3600).toFixed(1)),
-        subject: subject,
-        focus: 4,
+        subject: subject, focus: 4,
         note: `🍅 番茄钟 #${timerPomodoroCount} · ${POMODORO_WORK/60}分钟专注`,
-        score: null,
-        scoreType: null,
+        score: null, scoreType: null,
         createdAt: new Date().toISOString(),
       });
       saveLogs(logs);
-      // Reward
       const reward = calculateReward(parseFloat((POMODORO_WORK / 3600).toFixed(1)), 4, subject);
       addFundEntry(reward, 'study', `🍅 番茄钟 ${POMODORO_WORK/60}分钟`);
       refreshAll();
-
-      // Start break
       timerIsBreak = true;
-      timerSeconds = POMODORO_BREAK;
+      timerBaseSeconds = POMODORO_BREAK;
       updateTimerDisplay();
       renderTimerSessions();
       showToast(`🍅 完成！+¥${reward} 基金 | 休息5分钟~`);
       return;
     } else {
-      // Break completed
       timerIsBreak = false;
-      timerSeconds = POMODORO_WORK;
+      timerBaseSeconds = POMODORO_WORK;
       updateTimerDisplay();
       renderTimerSessions();
       showToast('☕ 休息结束，开始新的番茄钟！');
@@ -2144,25 +2194,40 @@ function timerComplete() {
   // Countdown completed
   if (timerMode === 'countdown') {
     const subject = document.getElementById('timer-subject').value;
+    const totalSecs = POMODORO_WORK;
+    const hours = parseFloat((totalSecs / 3600).toFixed(1));
     const logs = getLogs();
     logs.push({
-      date: getTodayStr(),
-      hours: actualHours,
-      subject: subject,
-      focus: 4,
-      note: `⏲️ 计时完成 · ${actualHours}h`,
+      date: getTodayStr(), hours, subject, focus: 4,
+      note: `⏲️ 倒计时完成 · ${totalSecs/60}分钟`,
       score: null, scoreType: null,
       createdAt: new Date().toISOString(),
     });
     saveLogs(logs);
-    const reward = calculateReward(actualHours, 4, subject);
-    addFundEntry(reward, 'study', `⏲️ 倒计时 ${actualHours}h`);
+    const reward = calculateReward(hours, 4, subject);
+    addFundEntry(reward, 'study', `⏲️ 倒计时 ${hours}h`);
     refreshAll();
-    timerSeconds = 0;
+    timerBaseSeconds = 0;
     updateTimerDisplay();
     showToast(`⏲️ 计时完成！+¥${reward} 基金`);
   }
 }
+
+// Handle visibility change - correct time when page becomes visible again
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && timerRunning) {
+    // Page just became visible, update display with accurate timestamp-based time
+    updateTimerDisplay();
+    // For countdown/pomodoro, check if time expired while hidden
+    if (timerMode !== 'countup' && getTimerElapsed() <= 0) {
+      timerBaseSeconds = 0;
+      timerRunning = false;
+      timerStartTs = null;
+      if (timerInterval) { cancelAnimationFrame(timerInterval); timerInterval = null; }
+      timerComplete();
+    }
+  }
+});
 
 function renderTimerSessions() {
   const container = document.getElementById('timer-sessions');
