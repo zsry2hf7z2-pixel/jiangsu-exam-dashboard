@@ -632,6 +632,7 @@ body {
         <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-secondary);margin-top:4px;">
           <span id="weight-min"></span><span id="weight-avg"></span><span id="weight-max"></span>
         </div>
+        <div id="weight-list" style="margin-top:16px;"></div>
       </div>
 
       <!-- Daily Time Log -->
@@ -1544,6 +1545,57 @@ function renderWeightChart() {
 
   svg += '</svg>';
   container.innerHTML = svg;
+
+  // 渲染每日体重记录列表
+  renderWeightList(weights);
+}
+
+function renderWeightList(allWeights) {
+  const listEl = document.getElementById('weight-list');
+  if (!allWeights || allWeights.length === 0) {
+    listEl.innerHTML = '';
+    return;
+  }
+
+  // 倒序排列（最新在最上面）
+  const sorted = [...allWeights].sort((a, b) => b.date.localeCompare(a.date));
+  let html = '<div style="font-size:0.82rem;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">📋 每日记录</div>';
+  html += '<div style="max-height:280px;overflow-y:auto;">';
+
+  sorted.forEach((w, i) => {
+    const prev = sorted[i + 1]; // 前一天（更早的记录）
+    let diffHtml = '';
+    if (prev) {
+      const diff = w.weight - prev.weight;
+      if (Math.abs(diff) < 0.05) {
+        diffHtml = '<span style="color:var(--text-secondary);">→ 持平</span>';
+      } else if (diff > 0) {
+        diffHtml = `<span style="color:#ef4444;">↑ +${diff.toFixed(1)}kg</span>`;
+      } else {
+        diffHtml = `<span style="color:#10b981;">↓ ${diff.toFixed(1)}kg</span>`;
+      }
+    } else {
+      diffHtml = '<span style="color:var(--text-secondary);">首次记录</span>';
+    }
+
+    // 格式化日期为更友好的显示
+    const d = new Date(w.date);
+    const month = d.getMonth() + 1;
+    const day = d.getDate();
+    const weekday = ['日','一','二','三','四','五','六'][d.getDay()];
+    const isToday = w.date === getTodayStr();
+
+    html += `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f5f9;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:0.8rem;color:var(--text-secondary);min-width:80px;">${month}/${day} 周${weekday}${isToday ? ' <span style="color:var(--primary);font-size:0.68rem;">今天</span>' : ''}</span>
+        <span style="font-weight:700;font-size:1rem;">${w.weight.toFixed(1)}<span style="font-size:0.72rem;font-weight:400;color:var(--text-secondary);"> kg</span></span>
+      </div>
+      <div style="font-size:0.78rem;">${diffHtml}</div>
+    </div>`;
+  });
+
+  html += '</div>';
+  listEl.innerHTML = html;
 }
 
 function renderTimeBlocks() {
